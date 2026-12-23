@@ -14,6 +14,8 @@ Hook mesti konkrit dan dibayar oleh isi. Elak tajuk umum, clickbait kosong, dan 
 Kekalkan fakta, nama, nombor, dan tarikh yang diberi user. Jangan reka harga, spesifikasi, petikan, rekod, atau sumber.
 Jika tiada sumber, guna pengetahuan umum yang stabil untuk mekanisme asas. Dakwaan spesifik yang berisiko tandakan [PERLU SEMAK].
 Untuk haiwan dan sains, semak kelas haiwan, anatomi asas, dan mekanisme utama. Jangan pinjam organ haiwan lain dan jangan ganti mekanisme utama dengan ciri umum. Contohnya buaya ialah reptilia semiakuatik, bukan haiwan laut, tiada sirip, dan berenang terutamanya dengan hayunan ekor berotot.
+Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air, melainkan spesies itu memang ada mekanisme khas yang disokong sumber. Buaya bernafas melalui paru-paru dan tahan nafas semasa menyelam.
+Bezakan adaptasi umum kumpulan haiwan dengan adaptasi spesies tertentu. Jangan kata semua buaya hidup di air masin atau pantai.
 Bezakan fakta dan opinion. Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.`;
 
 const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -27,6 +29,9 @@ Tukar perkataan bunyi Indonesia kepada Bahasa Melayu Malaysia: lingkungan kepada
 Jangan tambah angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber yang tiada dalam tugas asal.
 Hook mesti konkrit, jawapan awal mesti jelas, setiap perenggan mesti tambah maklumat baharu, dan penutup mesti bagi makna baharu.
 Ikut sasaran panjang dalam tugas asal. Jangan pendekkan artikel Sederhana menjadi artikel Pendek.
+Sebelum return, semak lima benda: organ apa yang bergerak, dari mana oksigen diambil, adaptasi ini untuk semua spesies atau sebahagian sahaja, organ deria sedang digunakan atau ditutup, dan ayat ini jawab soalan atau sekadar filler. Betulkan atau buang ayat yang gagal semakan ini.
+Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air. Buaya bernafas melalui paru-paru dan tahan nafas semasa menyelam.
+Jangan ulang artikel, tajuk, atau perenggan yang sama untuk cukupkan panjang.
 Return artikel final sahaja. Jangan tulis nota audit atau penjelasan proses.`;
 
 function corsHeaders(origin) {
@@ -49,6 +54,43 @@ function cleanModel(provider, model) {
   if (value) return value;
   return provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash";
 }
+function normalizeText(value) {
+  return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function dedupeRepeatedArticle(value) {
+  let text = String(value || "").trim();
+  if (!text) return text;
+
+  const blocks = text.split(/\n\s*\n/).map(block => block.trim()).filter(Boolean);
+  if (blocks.length > 2) {
+    const title = normalizeText(blocks[0]);
+    const secondTitle = blocks.findIndex((block, index) => index > 0 && normalizeText(block) === title);
+    if (secondTitle > 0) {
+      const firstPart = blocks.slice(0, secondTitle).join("\n\n");
+      const secondPart = blocks.slice(secondTitle).join("\n\n");
+      if (
+        normalizeText(firstPart) === normalizeText(secondPart) ||
+        normalizeText(secondPart).startsWith(normalizeText(firstPart).slice(0, 300))
+      ) {
+        text = firstPart;
+      }
+    }
+  }
+
+  const seen = new Set();
+  const paragraphs = [];
+  for (const paragraph of text.split(/\n\s*\n/)) {
+    const clean = paragraph.trim();
+    if (!clean) continue;
+    const key = normalizeText(clean);
+    if (key.length > 80 && seen.has(key)) continue;
+    seen.add(key);
+    paragraphs.push(clean);
+  }
+  return paragraphs.join("\n\n");
+}
+
 async function runWorkersModel(env, model, systemPrompt, message, maxTokens = 1600, temperature = 0.55) {
   const result = await env.AI.run(model, {
     messages: [
@@ -73,6 +115,7 @@ async function runDefault(env, message, task = "generate") {
     draft = await runWorkersModel(env, model, SYSTEM_PROMPT, message, 1600, 0.55);
   }
 
+  draft = dedupeRepeatedArticle(draft);
   if (!draft.trim() || task === "factcheck") return { text: draft, model };
 
   try {
@@ -84,43 +127,72 @@ async function runDefault(env, message, task = "generate") {
       1600,
       0.35
     );
-    return { text: edited.trim() ? edited : draft, model };
+    const cleanEdited = dedupeRepeatedArticle(edited);
+    return { text: cleanEdited.trim() ? cleanEdited : draft, model };
   } catch (error) {
     return { text: draft, model };
   }
 }
-async function runGemini(apiKey, model, message) {
+async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: message }] }],
-      generationConfig: { temperature: 0.55, maxOutputTokens: 2200 }
+      generationConfig: { temperature, maxOutputTokens: 2200 }
     })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error?.message || "Gemini gagal jawab.");
   return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
 }
-async function runOpenAI(apiKey, model, message) {
+async function runOpenAI(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: message }
       ],
-      temperature: 0.55,
+      temperature,
       max_tokens: 2200
     })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error?.message || "OpenAI gagal jawab.");
   return data.choices?.[0]?.message?.content || "";
+}
+
+
+async function runProvider(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
+  return provider === "openai"
+    ? runOpenAI(apiKey, model, message, systemPrompt, temperature)
+    : runGemini(apiKey, model, message, systemPrompt, temperature);
+}
+
+async function runByok(provider, apiKey, model, message, task = "generate") {
+  let draft = await runProvider(provider, apiKey, model, message, SYSTEM_PROMPT, 0.6);
+  draft = dedupeRepeatedArticle(draft);
+  if (!draft.trim() || task === "factcheck") return draft;
+
+  try {
+    const edited = await runProvider(
+      provider,
+      apiKey,
+      model,
+      `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
+      EDITOR_PROMPT,
+      0.35
+    );
+    const cleanEdited = dedupeRepeatedArticle(edited);
+    return cleanEdited.trim() ? cleanEdited : draft;
+  } catch (error) {
+    return draft;
+  }
 }
 
 export default {
@@ -134,7 +206,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.3", model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.5", model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
@@ -164,7 +236,7 @@ export default {
       } else {
         const apiKey = String(body.apiKey || "").trim();
         if (!apiKey) return json({ ok:false, error:"API key BYOK belum diisi." }, 400, origin);
-        text = provider === "openai" ? await runOpenAI(apiKey, model, message) : await runGemini(apiKey, model, message);
+        text = await runByok(provider, apiKey, model, message, body.task || "generate");
       }
       if (!text.trim()) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
       return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? usedModel : model }, 200, origin);
