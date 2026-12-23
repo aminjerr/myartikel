@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b2a">
+  <title>MyArtikel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">My<span>Artikel</span></div>
+      <div class="tagline">Artikel Threads dan Facebook dengan fakta boleh semak.</div>
+    </div>
+    <button id="themeBtn" class="icon-btn" aria-label="Tukar tema">◐</button>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero card">
+        <h1>Tulis artikel yang orang nak baca sampai habis.</h1>
+        <p>Pilih kategori, gaya, dan platform. MyArtikel bantu susun angle, fakta, hook, dan output siap copy.</p>
+        <button class="primary" data-go="create">Buat artikel baharu</button>
+        <button class="ghost" id="sampleBtn">Tengok contoh</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <h2>Kategori</h2>
+      <div class="category-grid" id="homeCategories"></div>
+      <h2>Draft terkini</h2>
+      <div id="recentDrafts" class="stack"></div>
+    </section>
+
+    <section id="view-create" class="view">
+      <div class="section-head">
+        <div><h1>Buat Artikel</h1><p>Isi idea, fakta, dan gaya. Output boleh edit sebelum post.</p></div>
+        <button class="ghost" id="newBtn">Baharu</button>
+      </div>
+
+      <div class="card stack">
+        <label>Tajuk atau topik<input id="topic" placeholder="Contoh: Kenapa Nokia jatuh walaupun pernah kuasai dunia"></label>
+        <label>Nota atau fakta yang kau tahu<textarea id="notes" rows="5" placeholder="Tulis point penting, angka, tarikh, atau pengalaman sendiri."></textarea></label>
+        <div>
+          <div class="label">Kategori</div>
+          <div class="chips" id="categoryChips"></div>
+        </div>
+        <label>Tag<input id="tags" placeholder="Malaysia, nostalgia, teknologi"></label>
+        <div class="grid2">
+          <label>Angle<select id="angle"><option>Fakta pelik</option><option>Kisah di sebalik</option><option>Mitos lawan fakta</option><option>Bandingan</option><option>Tutorial</option><option>Review</option><option>Timeline</option><option>Opinion</option></select></label>
+          <label>Audiens<input id="audience" placeholder="Pembaca umum"></label>
+        </div>
+        <div>
+          <div class="label">Gaya penulisan</div>
+          <div class="style-grid" id="styleGrid"></div>
+        </div>
+        <div class="grid3">
+          <label>Platform<select id="platform"><option>Threads</option><option>Facebook</option><option>Kedua-dua</option></select></label>
+          <label>Panjang<select id="length"><option>Pendek</option><option selected>Sederhana</option><option>Panjang</option></select></label>
+          <label>Hook<select id="hook"><option>Biasa</option><option selected>Menarik</option><option>Viral berfakta</option></select></label>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-head"><div><h2>Fakta dan Sumber</h2><p>Tambah sumber manual supaya dakwaan boleh disemak.</p></div></div>
+        <div class="grid2">
+          <label>Tajuk sumber<input id="sourceTitle" placeholder="Nama artikel atau laman"></label>
+          <label>URL<input id="sourceUrl" placeholder="https://..."></label>
+        </div>
+        <label>Nota fakta dari sumber<textarea id="sourceNote" rows="3" placeholder="Fakta penting yang sumber ini sokong."></textarea></label>
+        <button class="ghost" id="addSourceBtn">Tambah sumber</button>
+        <div id="sourceList" class="stack"></div>
+        <hr>
+        <label>Dakwaan utama<input id="claimText" placeholder="Contoh: Harga bermula RM1,299"></label>
+        <div class="grid2">
+          <label>Status dakwaan<select id="claimStatus"><option>Disokong</option><option>Perlu semak</option><option>Bercanggah</option><option>Opinion</option></select></label>
+          <button class="ghost align-end" id="addClaimBtn">Tambah dakwaan</button>
+        </div>
+        <div id="claimList" class="stack"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="generateBtn">Jana artikel</button>
+        <button class="ghost" id="factBtn">Semak fakta</button>
+        <button class="ghost" id="polishBtn">Cantikkan gaya</button>
+        <button class="ghost" id="saveBtn">Simpan draft</button>
+      </div>
+      <p id="statusMsg" class="status"></p>
+
+      <div class="card">
+        <div class="tabs" id="outputTabs">
+          <button class="active" data-tab="article">Artikel Induk</button>
+          <button data-tab="threads">Threads</button>
+          <button data-tab="facebook">Facebook</button>
+          <button data-tab="facts">Fakta</button>
+          <button data-tab="visual">Visual</button>
+        </div>
+        <div id="tab-article" class="tab-panel active stack">
+          <div class="row-between"><span id="wordCount">0 perkataan</span><button class="small" data-copy="article">Copy</button></div>
+          <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Kau juga boleh tulis atau paste draft sendiri."></textarea>
+          <div class="row">
+            <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
+            <button class="ghost" id="likeBtn">Suka output</button>
+            <button class="ghost" id="dislikeBtn">Tak suka</button>
+          </div>
+        </div>
+        <div id="tab-threads" class="tab-panel stack"></div>
+        <div id="tab-facebook" class="tab-panel stack"></div>
+        <div id="tab-facts" class="tab-panel stack"></div>
+        <div id="tab-visual" class="tab-panel stack"></div>
+      </div>
+
+      <div class="card" id="qualityPanel"></div>
+    </section>
+
+    <section id="view-library" class="view">
+      <div class="section-head"><div><h1>Artikel Saya</h1><p>Draft tersimpan dalam browser ini.</p></div></div>
+      <div class="card grid3">
+        <label>Cari<input id="searchDraft" placeholder="Tajuk atau tag"></label>
+        <label>Kategori<select id="filterCategory"><option value="">Semua</option></select></label>
+        <label>Status<select id="filterStatus"><option value="">Semua</option><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
+      </div>
+      <div id="libraryList" class="stack"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <h1>Settings</h1>
+      <div class="card stack">
+        <h2>AI</h2>
+        <label>Mod AI<select id="aiMode"><option value="default">AI Default</option><option value="byok">BYOK</option></select></label>
+        <div id="byokFields" class="stack hidden">
+          <label>Provider<select id="provider"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+          <label>Model<input id="model" placeholder="gemini-2.5-flash"></label>
+          <label>API key<input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key sendiri"></label>
+          <label class="check"><input type="checkbox" id="rememberKey"> Simpan API key dalam browser</label>
+        </div>
+        <p class="muted" id="aiStatus"></p>
+      </div>
+      <div class="card stack">
+        <h2>Default Artikel</h2>
+        <div class="grid2">
+          <label>Kategori<select id="defaultCategory"></select></label>
+          <label>Gaya<select id="defaultStyle"></select></label>
+          <label>Platform<select id="defaultPlatform"><option>Threads</option><option>Facebook</option><option>Kedua-dua</option></select></label>
+          <label>Panjang<select id="defaultLength"><option>Pendek</option><option>Sederhana</option><option>Panjang</option></select></label>
+        </div>
+      </div>
+      <div class="card stack">
+        <h2>Profil Gaya</h2>
+        <label>Nota gaya<textarea id="styleProfile" rows="4" placeholder="Contoh: ayat pendek, suka contoh Malaysia, elak bahasa terlalu formal."></textarea></label>
+        <label>Frasa perlu elak<textarea id="avoidPhrases" rows="3" placeholder="Satu frasa setiap baris"></textarea></label>
+        <div id="learningBox" class="muted"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="saveSettingsBtn">Simpan settings</button>
+        <button class="ghost" id="exportBtn">Export draft</button>
+        <label class="file-btn">Import draft<input type="file" id="importFile" accept="application/json"></label>
+        <button class="danger" id="resetBtn">Reset data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" data-go="home">Home</button>
+    <button data-go="create">Buat</button>
+    <button data-go="library">Artikel Saya</button>
+    <button data-go="settings">Settings</button>
+  </nav>
+</body>
+</html>
