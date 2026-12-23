@@ -221,7 +221,8 @@ const PLATFORM_RULES = {
   "Facebook":"Dua baris pertama mesti kuat. Konteks boleh bernafas sedikit, tetapi jangan jadi dinding teks. Soalan penutup hanya bila memang berbaloi dibincang",
   "Kedua-dua":"Artikel induk selamat untuk Threads dari segi perenggan dan masih sedap dibaca sebagai satu post Facebook. Jangan hasilkan dua versi"
 };
-const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menariknya","yang lebih menarik","perlu ditekankan","sesungguhnya","hakikatnya","sudah tentu","sememangnya","namun begitu","walau bagaimanapun","oleh itu","justeru"];
+const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menariknya","yang lebih menarik","perlu ditekankan","sesungguhnya","hakikatnya","sudah tentu","sememangnya","namun begitu","namun","walau bagaimanapun","oleh itu","justeru","dalam rumuskan"];
+const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
@@ -406,7 +407,16 @@ function quality(){
     if(len<=7){shortRun++; if(shortRun===3)shortChains++;}
     else shortRun=0;
   });
-  const formalOpeners=paras.map(p=>FORMAL_OPENERS.find(o=>p.toLowerCase().startsWith(o))).filter(Boolean);
+  const formalOpeners=sentences.map(s=>FORMAL_OPENERS.find(o=>s.toLowerCase().startsWith(o))).filter(Boolean);
+  const fillerFound=FILLER_PHRASES.map(phrase=>({phrase,count:lower.split(phrase).length-1})).filter(item=>item.count>0);
+  const fillerTotal=fillerFound.reduce((sum,item)=>sum+item.count,0);
+  const wordsOnly=lower.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean);
+  const trigramCounts={};
+  for(let i=0;i+2<wordsOnly.length;i++){
+    const gram=wordsOnly.slice(i,i+3).join(" ");
+    trigramCounts[gram]=(trigramCounts[gram]||0)+1;
+  }
+  const repeatedPhrases=Object.entries(trigramCounts).filter(([,count])=>count>=4).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([phrase,count])=>phrase+" ("+count+"x)");
   const listOfThree=(text.match(/[^.!?\n]+,[^.!?\n]+,\s*(?:dan|serta)\s+[^.!?\n]+/g)||[]).length;
   const punctuationIssues=(text.match(/—/g)||[]).length+Math.max(0,(text.match(/!/g)||[]).length-1)+Math.max(0,(text.match(/\.\.\.|…/g)||[]).length-1);
   const formatIssues=(text.match(/\*\*|^#{1,6}\s/gm)||[]).length+Math.max(0,(text.match(/#[\p{L}\p{N}_]+/gu)||[]).length-2);
@@ -430,8 +440,8 @@ function quality(){
   if(!text){status="Belum sedia";cls="bad";}
   else if(conflict||need||markers||(!sources.length&&claims.length)){status="Perlu semak";cls="warn";}
   else if(longParas>1||found.length>1||punctuationIssues||formalOpeners.length>2||similarTriples>1||shortChains>1){status="Perlu semak";cls="warn";}
-  else if(riskFound.length>3||listOfThree>2||paraUniform||formatIssues){status="Perlu semak";cls="warn";}
-  return {words,longParas,longSentences,found,need,conflict,hook,status,cls,similarTriples,shortChains,formalOpeners,listOfThree,punctuationIssues,formatIssues,markers,riskFound,paraVariation,paraUniform};
+  else if(riskFound.length>3||listOfThree>2||paraUniform||formatIssues||fillerTotal>=3||repeatedPhrases.length){status="Perlu semak";cls="warn";}
+  return {words,longParas,longSentences,found,need,conflict,hook,status,cls,similarTriples,shortChains,formalOpeners,listOfThree,punctuationIssues,formatIssues,markers,riskFound,paraVariation,paraUniform,fillerFound,fillerTotal,repeatedPhrases};
 }
 function renderOutput(){
   const text=$("article").value.trim();
@@ -459,6 +469,8 @@ function renderOutput(){
     ${checkRow("Variasi perenggan",q.paraVariation,!q.paraUniform)}
     ${checkRow("Tanda baca",q.punctuationIssues+" isu",q.punctuationIssues===0)}
     ${checkRow("Kata berisiko",q.riskFound.length?q.riskFound.join(", "):"Tiada",q.riskFound.length<=3)}
+    ${checkRow("Frasa filler",q.fillerFound.length?q.fillerFound.map(item=>item.phrase+" ("+item.count+"x)").join(", "):"Tiada",q.fillerTotal<3)}
+    ${checkRow("Frasa berulang",q.repeatedPhrases.length?q.repeatedPhrases.join(", "):"Tiada",q.repeatedPhrases.length===0)}
     ${checkRow("Format",q.formatIssues+" isu",q.formatIssues===0)}
     ${checkRow("Platform",$("platform").value+" · "+posts.length+" post Threads",true)}
   </div>`;
@@ -499,7 +511,7 @@ SASARAN PANJANG:
 Ikut pilihan Panjang dalam data di bawah. Jangan berhenti awal jika sasaran belum cukup.
 
 STRUKTUR:
-1. Tajuk spesifik dan jujur. Elak tajuk umum seperti Kisah Mengagumkan atau Rahsia Luar Biasa.
+1. Baris pertama mesti tajuk spesifik dan jujur. Jangan mula dengan definisi kamus seperti X adalah atau X merupakan. Elak tajuk umum seperti Kisah Mengagumkan atau Rahsia Luar Biasa.
 2. Hook 1 hingga 2 ayat yang konkrit. Hook mesti dibayar oleh isi.
 3. Jawapan awal dalam perenggan pertama atau kedua. Jangan pusing keliling soalan.
 4. Isi utama ikut keperluan topik. Jangan paksa tiga point atau tiga item. Setiap perenggan mesti tambah fakta, mekanisme, contoh, bantahan, kesan, atau nuansa baharu.
@@ -511,6 +523,9 @@ FAKTA DAN MEKANISME:
 - Terangkan mekanisme utama dahulu. Jangan ganti mekanisme utama dengan ciri umum yang tidak jawab soalan.
 - Untuk haiwan, kenal pasti organ atau struktur badan utama yang buat fungsi itu berlaku. Contohnya buaya berenang terutamanya dengan hayunan ekor berotot dari sisi ke sisi. Kaki berselaput hanya bantu kawal arah, brek, dan bergerak di air cetek atau darat.
 - Semak kelas haiwan dan anatomi asas. Jangan pinjam organ haiwan lain. Buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip.
+- Buaya bernafas mengambil oksigen dari udara ketika di darat dan ketika hidungnya di permukaan air. Jangan kata buaya masuk air untuk mengambil oksigen. Buaya kembali ke air untuk menyejukkan badan, kekal lembap, memburu, berlindung, dan bergerak.
+- Buaya bertelur dalam sarang di darat berhampiran air, bukan di dalam air. Anak yang baru menetas dibawa atau dipimpin ke air bergantung pada spesies.
+- Kaki buaya berada lebih bawah badan dan boleh mengangkat badan ketika berjalan. Selaput terutama pada kaki belakang membantu berenang, manakala kuku membantu cengkaman dan menggali.
 - Jangan reka angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber.
 - Elak superlative tanpa sokongan seperti paling unik, paling menakutkan, atau paling hebat.
 - Dakwaan spesifik yang berisiko mesti ditandakan [PERLU SEMAK].
@@ -527,7 +542,7 @@ BAHASA DAN ANTI AI SLOP:
 - Bahasa Melayu Malaysia natural, sesuai baca atas phone. Perenggan biasanya 1 hingga 3 ayat dan sasaran bawah 470 aksara.
 - Elak perkataan dan bunyi Indonesia: lingkungan, karena, memungkinkan, berbagai, penelitian, tubuh, dengan demikian, menyimpulkan, dapat melakukan ini.
 - Guna persekitaran, sebab, membolehkan, pelbagai, kajian, badan, jadi, rumuskan, boleh buat begini.
-- Elak frasa generik dan klise: luar biasa, menakjubkan, mengagumkan, dalam era digital ini, tidak dapat dinafikan, perlu diingat bahawa, mari kita selami, pada terasnya, yang menariknya, telah mengejutkan kita.
+- Elak frasa generik dan klise: luar biasa, menakjubkan, mengagumkan, dalam era digital ini, tidak dapat dinafikan, perlu diingat bahawa, mari kita selami, pada terasnya, yang menariknya, telah mengejutkan kita, berfungsi dengan baik, struktur badan yang unik, kemampuan untuk beradaptasi, pelbagai jenis persekitaran, memainkan peranan yang penting, menjaga keseimbangan ekosistem, hidup dan berfungsi dengan baik.
 - Jangan jadikan tiga item sebagai default. Senarai ikut isi sebenar.
 - Jangan tulis tiga ayat berturut-turut dengan panjang yang hampir sama.
 - Ayat pendek boleh guna untuk penekanan, tetapi jangan rangkai ayat pendek terputus-putus. Sambungkan idea dengan sebab, lawan, syarat, atau penjelasan bila hubungan itu wujud.

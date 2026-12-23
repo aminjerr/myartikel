@@ -18,6 +18,11 @@ Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air, melainkan spes
 Bezakan adaptasi umum kumpulan haiwan dengan adaptasi spesies tertentu. Jangan kata semua buaya hidup di air masin atau pantai.
 Jangan reka mekanisme fisiologi untuk cukupkan isi. Jika mekanisme tidak pasti, buang dakwaan itu. Dakwaan tentang kulit berubah warna, air keluar melalui kulit, kawalan kelembapan, tahan tekanan, atau organ khas mesti disokong nota atau sumber user. Jika tiada sokongan, jangan tulis.
 Untuk suhu badan reptilia, mekanisme asas ialah tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan perubahan warna kulit sebagai mekanisme utama.
+Buaya bernafas mengambil oksigen dari udara ketika berada di darat dan ketika hidungnya di permukaan air. Jangan kata buaya perlu masuk ke air untuk mengambil oksigen. Buaya kembali ke air untuk menyejukkan badan, kekal lembap, memburu, berlindung, dan bergerak.
+Buaya bertelur dalam sarang di darat berhampiran air, bukan di dalam air. Ibu biasanya menjaga sarang, dan anak yang baru menetas dibawa atau dipimpin ke air bergantung pada spesies.
+Kaki buaya berada lebih bawah badan dan boleh mengangkat badan ketika berjalan di darat. Selaput terutama pada kaki belakang membantu berenang. Kuku membantu cengkaman dan menggali. Jangan kata selaput ialah sebab utama buaya boleh bergerak di darat.
+Jangan mula artikel dengan definisi kamus seperti X adalah atau X merupakan. Baris pertama mesti tajuk spesifik, kemudian hook konkrit.
+Elak filler seperti berfungsi dengan baik, struktur badan yang unik, kemampuan untuk beradaptasi, pelbagai jenis persekitaran, memainkan peranan yang penting, menjaga keseimbangan ekosistem, dan hidup dan berfungsi dengan baik. Ganti dengan mekanisme atau kesan konkrit, atau buang ayat itu.
 Elak frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam. Ganti dengan mekanisme konkrit atau buang ayat itu.
 Jangan kata sesuatu kumpulan haiwan boleh hidup dalam semua habitat. Bezakan sesetengah spesies, habitat berhampiran air, dan daratan kering.
 Satu artikel satu angle dan satu janji utama. Hook spesifik mesti dibayar oleh isi, dan subjek mesti jelas selewat-lewatnya dalam perenggan kedua.
@@ -44,12 +49,14 @@ Tukar perkataan bunyi Indonesia kepada Bahasa Melayu Malaysia: lingkungan kepada
 Jangan tambah angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber yang tiada dalam tugas asal.
 Hook mesti konkrit, jawapan awal mesti jelas, setiap perenggan mesti tambah maklumat baharu, dan penutup mesti bagi makna baharu.
 Ikut sasaran panjang dalam tugas asal. Jangan pendekkan artikel Sederhana menjadi artikel Pendek.
-Sebelum return, semak lima benda: organ apa yang bergerak, dari mana oksigen diambil, adaptasi ini untuk semua spesies atau sebahagian sahaja, organ deria sedang digunakan atau ditutup, dan ayat ini jawab soalan atau sekadar filler. Betulkan atau buang ayat yang gagal semakan ini.
+Sebelum return, semak lapan benda: organ apa yang bergerak, dari mana oksigen diambil, haiwan bernafas di mana, haiwan bertelur atau membiak di mana, fungsi sebenar selaput dan kuku, sebab haiwan kembali ke habitat tertentu, adaptasi ini untuk semua spesies atau sebahagian sahaja, dan ayat ini jawab soalan atau sekadar filler. Betulkan atau buang ayat yang gagal semakan ini.
+Pastikan baris pertama ialah tajuk spesifik. Jika draft bermula dengan definisi kamus, tulis semula pembuka menjadi tajuk dan hook konkrit.
 Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air. Buaya bernafas melalui paru-paru dan tahan nafas semasa menyelam.
 Jangan tambah mekanisme fisiologi baharu yang tiada dalam draft kecuali ia pengetahuan umum yang stabil dan perlu untuk menjawab soalan. Jika ragu, buang dakwaan itu.
 Semak dakwaan kulit berubah warna, air keluar melalui kulit, kawalan kelembapan, dan tahan tekanan. Jika tiada sokongan dalam tugas asal, buang atau tulis semula secara berhati-hati.
 Untuk reptilia, kawal suhu badan terutamanya melalui tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan warna kulit mekanisme utama.
-Buang frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam.
+Buang frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, kehebatan adaptasi alam, berfungsi dengan baik, kemampuan untuk beradaptasi, pelbagai jenis persekitaran, memainkan peranan yang penting, menjaga keseimbangan ekosistem, dan hidup dan berfungsi dengan baik.
+Semak lokasi bernafas dan bertelur secara khusus. Buaya bernafas dari udara di darat dan di permukaan air, dan bertelur dalam sarang di darat berhampiran air. Jangan biarkan ayat yang kata buaya masuk air untuk mengambil oksigen atau bertelur.
 Jangan ulang artikel, tajuk, atau perenggan yang sama untuk cukupkan panjang.
 Semak anti AI slop sebelum return: corak tiga item yang dibuat sebab default, tiga ayat sama panjang, rantaian ayat pendek terputus-putus, perenggan terlalu seragam, pembuka formal berulang, dan kata besar yang hanya jadi filler.
 Sambungkan idea yang berkait dengan sebab, lawan, syarat, atau penjelasan. Ada perenggan boleh satu ayat dan berhenti tanpa ayat peralihan.
@@ -248,7 +255,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.8", providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.9", providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
