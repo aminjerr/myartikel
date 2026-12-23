@@ -205,7 +205,7 @@ const STYLES = {
   "Bercerita":"Scene, detail konkrit, reveal perlahan"
 };
 const BANNED = ["dalam era digital ini","tidak dapat dinafikan","perlu diingat bahawa","kesimpulannya","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri"];
-const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
+const AI_ENDPOINT = "https://ai.example.com"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -446,7 +446,7 @@ async function runTask(task){
     if(task==="factcheck"){auditText=localFactcheck();document.querySelector('[data-tab="facts"]').click();}
     else if(task==="polish"){$("article").value=localPolish($("article").value);}
     else{$("article").value=localGenerate();}
-    bumpLearning(); renderOutput(); setStatus("Mode tempatan. Semak fakta sebelum post.");
+    bumpLearning(); renderOutput(); setStatus("Mode tempatan: "+e.message);
   }
   btn.disabled=false;
 }
