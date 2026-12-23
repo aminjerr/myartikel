@@ -8,10 +8,13 @@ const ALLOWED_ORIGINS = new Set([
 
 const SYSTEM_PROMPT = `Kau ialah enjin penulisan MyArtikel.
 Tulis dalam Bahasa Melayu Malaysia yang natural dan sedap dibaca atas phone.
-Kekalkan fakta, nama, nombor, dan tarikh. Jangan reka harga, spesifikasi, petikan, atau sumber.
-Bezakan fakta dan opinion. Hook mesti dibayar oleh isi.
-Elak frasa AI generik, filler, dan clickbait yang tidak disokong fakta.
-Variasikan panjang ayat. Guna ayat aktif bila sesuai.`;
+Elak perkataan bunyi Indonesia seperti lingkungan, karena, memungkinkan, dan berbagai. Guna persekitaran, sebab, membolehkan, dan pelbagai.
+Setiap perenggan mesti tambah fakta, mekanisme, contoh, atau nuansa baharu. Jangan ulang idea sama dengan ayat lain.
+Hook mesti konkrit dan dibayar oleh isi. Elak tajuk umum, clickbait kosong, dan superlative tanpa sokongan.
+Kekalkan fakta, nama, nombor, dan tarikh yang diberi user. Jangan reka harga, spesifikasi, petikan, rekod, atau sumber.
+Jika tiada sumber, guna pengetahuan umum yang stabil untuk mekanisme asas. Dakwaan spesifik yang berisiko tandakan [PERLU SEMAK].
+Untuk haiwan dan sains, semak kelas haiwan dan anatomi asas. Jangan pinjam organ haiwan lain. Contohnya buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip.
+Bezakan fakta dan opinion. Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.`;
 
 function corsHeaders(origin) {
   return {
@@ -41,7 +44,7 @@ async function runDefault(env, message) {
       { role: "user", content: message }
     ],
     max_tokens: 1800,
-    temperature: 0.72
+    temperature: 0.55
   });
   return result.response || result.result?.response || "";
 }
@@ -53,7 +56,7 @@ async function runGemini(apiKey, model, message) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: [{ role: "user", parts: [{ text: message }] }],
-      generationConfig: { temperature: 0.72, maxOutputTokens: 2200 }
+      generationConfig: { temperature: 0.55, maxOutputTokens: 2200 }
     })
   });
   const data = await res.json().catch(() => ({}));
@@ -70,7 +73,7 @@ async function runOpenAI(apiKey, model, message) {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: message }
       ],
-      temperature: 0.72,
+      temperature: 0.55,
       max_tokens: 2200
     })
   });
@@ -90,7 +93,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.1", aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.2", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
