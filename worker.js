@@ -16,6 +16,10 @@ Jika tiada sumber, guna pengetahuan umum yang stabil untuk mekanisme asas. Dakwa
 Untuk haiwan dan sains, semak kelas haiwan, anatomi asas, dan mekanisme utama. Jangan pinjam organ haiwan lain dan jangan ganti mekanisme utama dengan ciri umum. Contohnya buaya ialah reptilia semiakuatik, bukan haiwan laut, tiada sirip, dan berenang terutamanya dengan hayunan ekor berotot.
 Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air, melainkan spesies itu memang ada mekanisme khas yang disokong sumber. Buaya bernafas melalui paru-paru dan tahan nafas semasa menyelam.
 Bezakan adaptasi umum kumpulan haiwan dengan adaptasi spesies tertentu. Jangan kata semua buaya hidup di air masin atau pantai.
+Jangan reka mekanisme fisiologi untuk cukupkan isi. Jika mekanisme tidak pasti, buang dakwaan itu. Dakwaan tentang kulit berubah warna, air keluar melalui kulit, kawalan kelembapan, tahan tekanan, atau organ khas mesti disokong nota atau sumber user. Jika tiada sokongan, jangan tulis.
+Untuk suhu badan reptilia, mekanisme asas ialah tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan perubahan warna kulit sebagai mekanisme utama.
+Elak frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam. Ganti dengan mekanisme konkrit atau buang ayat itu.
+Jangan kata sesuatu kumpulan haiwan boleh hidup dalam semua habitat. Bezakan sesetengah spesies, habitat berhampiran air, dan daratan kering.
 Bezakan fakta dan opinion. Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.`;
 
 const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -31,6 +35,10 @@ Hook mesti konkrit, jawapan awal mesti jelas, setiap perenggan mesti tambah makl
 Ikut sasaran panjang dalam tugas asal. Jangan pendekkan artikel Sederhana menjadi artikel Pendek.
 Sebelum return, semak lima benda: organ apa yang bergerak, dari mana oksigen diambil, adaptasi ini untuk semua spesies atau sebahagian sahaja, organ deria sedang digunakan atau ditutup, dan ayat ini jawab soalan atau sekadar filler. Betulkan atau buang ayat yang gagal semakan ini.
 Haiwan berparu-paru mengambil oksigen dari udara, bukan dari air. Buaya bernafas melalui paru-paru dan tahan nafas semasa menyelam.
+Jangan tambah mekanisme fisiologi baharu yang tiada dalam draft kecuali ia pengetahuan umum yang stabil dan perlu untuk menjawab soalan. Jika ragu, buang dakwaan itu.
+Semak dakwaan kulit berubah warna, air keluar melalui kulit, kawalan kelembapan, dan tahan tekanan. Jika tiada sokongan dalam tugas asal, buang atau tulis semula secara berhati-hati.
+Untuk reptilia, kawal suhu badan terutamanya melalui tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan warna kulit mekanisme utama.
+Buang frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam.
 Jangan ulang artikel, tajuk, atau perenggan yang sama untuk cukupkan panjang.
 Return artikel final sahaja. Jangan tulis nota audit atau penjelasan proses.`;
 
@@ -49,10 +57,21 @@ function json(data, status = 200, origin = "") {
     headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(origin) }
   });
 }
+const PROVIDER_CONFIG = {
+  gemini: { label: "Gemini", model: "gemini-2.5-flash" },
+  meta: { label: "Meta", model: "muse-ember-1.1", url: "https://api.meta.ai/v1/chat/completions" },
+  groq: { label: "Groq", model: "openai/gpt-oss-120b", url: "https://api.groq.com/openai/v1/chat/completions" },
+  openrouter: { label: "OpenRouter", model: "openrouter/free", url: "https://openrouter.ai/api/v1/chat/completions" },
+  deepseek: { label: "DeepSeek", model: "deepseek-flash", url: "https://api.deepseek.com/chat/completions" },
+  openai: { label: "OpenAI", model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions" }
+};
+function cleanProvider(provider) {
+  return PROVIDER_CONFIG[provider] ? provider : "gemini";
+}
 function cleanModel(provider, model) {
   const value = String(model || "").trim();
   if (value) return value;
-  return provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash";
+  return PROVIDER_CONFIG[cleanProvider(provider)].model;
 }
 function normalizeText(value) {
   return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -125,7 +144,7 @@ async function runDefault(env, message, task = "generate") {
       EDITOR_PROMPT,
       `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
       1600,
-      0.35
+      0.25
     );
     const cleanEdited = dedupeRepeatedArticle(edited);
     return { text: cleanEdited.trim() ? cleanEdited : draft, model };
@@ -148,30 +167,37 @@ async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, t
   if (!res.ok) throw new Error(data.error?.message || "Gemini gagal jawab.");
   return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
 }
-async function runOpenAI(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+async function runOpenAICompatible(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
+  const config = PROVIDER_CONFIG[provider];
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: message }
+    ],
+    max_tokens: ["meta", "groq", "deepseek"].includes(provider) ? 3200 : 2200
+  };
+  if (provider !== "meta") body.temperature = temperature;
+  if (provider === "meta" || provider === "groq") body.reasoning_effort = "low";
+  if (provider === "deepseek") body.thinking = { type: "disabled" };
+
+  const res = await fetch(config.url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: message }
-      ],
-      temperature,
-      max_tokens: 2200
-    })
+    body: JSON.stringify(body)
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error?.message || "OpenAI gagal jawab.");
-  return data.choices?.[0]?.message?.content || "";
+  if (!res.ok) throw new Error(data.error?.message || data.message || `${config.label} gagal jawab.`);
+  const content = data.choices?.[0]?.message?.content || "";
+  if (Array.isArray(content)) return content.map(part => part.text || part.content || "").join("");
+  return content;
 }
 
 
 async function runProvider(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
-  return provider === "openai"
-    ? runOpenAI(apiKey, model, message, systemPrompt, temperature)
-    : runGemini(apiKey, model, message, systemPrompt, temperature);
+  return provider === "gemini"
+    ? runGemini(apiKey, model, message, systemPrompt, temperature)
+    : runOpenAICompatible(provider, apiKey, model, message, systemPrompt, temperature);
 }
 
 async function runByok(provider, apiKey, model, message, task = "generate") {
@@ -186,7 +212,7 @@ async function runByok(provider, apiKey, model, message, task = "generate") {
       model,
       `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
       EDITOR_PROMPT,
-      0.35
+      0.25
     );
     const cleanEdited = dedupeRepeatedArticle(edited);
     return cleanEdited.trim() ? cleanEdited : draft;
@@ -206,7 +232,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.5", model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.7", providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
@@ -221,7 +247,7 @@ export default {
     catch { return json({ ok:false, error:"JSON tidak sah." }, 400, origin); }
 
     const mode = body.mode === "byok" ? "byok" : "default";
-    const provider = body.provider === "openai" ? "openai" : "gemini";
+    const provider = cleanProvider(body.provider);
     const model = cleanModel(provider, body.model);
     const message = String(body.message || "").trim().slice(0, 30000);
     if (!message) return json({ ok:false, error:"Mesej kosong." }, 400, origin);

@@ -152,7 +152,8 @@ label{display:grid;gap:7px;font-weight:750}.label{font-weight:800;margin-bottom:
         <h2>AI</h2>
         <label>Mod AI<select id="aiMode"><option value="default">AI Default</option><option value="byok">BYOK</option></select></label>
         <div id="byokFields" class="stack hidden">
-          <label>Provider<select id="provider"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+          <label>Provider<select id="provider"><option value="gemini">Gemini (free quota)</option><option value="meta">Meta (Ember murah)</option><option value="groq">Groq (free tier)</option><option value="openrouter">OpenRouter (model free)</option><option value="deepseek">DeepSeek (murah)</option><option value="openai">OpenAI</option></select></label>
+          <p class="muted" id="providerHint"></p>
           <label>Model<input id="model" placeholder="gemini-2.5-flash"></label>
           <label>API key<input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key sendiri"></label>
           <label class="check"><input type="checkbox" id="rememberKey"> Simpan API key dalam browser</label>
@@ -219,6 +220,40 @@ let auditText = "";
 let drafts = JSON.parse(localStorage.getItem("myartikel_drafts") || "[]");
 let settings = JSON.parse(localStorage.getItem("myartikel_settings") || "{}");
 let learning = JSON.parse(localStorage.getItem("myartikel_learning") || '{"category":{},"style":{},"platform":{},"like":0,"dislike":0}');
+
+const PROVIDERS = {
+  gemini:{label:"Gemini",model:"gemini-2.5-flash",hint:"Free quota ikut akaun Google. Kalau model kosong, guna gemini-2.5-flash."},
+  meta:{label:"Meta",model:"muse-ember-1.1",hint:"Berbayar ikut token, anggaran 0.23 sen satu artikel. Kalau model kosong, guna muse-ember-1.1."},
+  groq:{label:"Groq",model:"openai/gpt-oss-120b",hint:"Ada free tier dengan had request dan token sehari. Kalau model kosong, guna openai/gpt-oss-120b."},
+  openrouter:{label:"OpenRouter",model:"openrouter/free",hint:"Kalau model kosong, guna openrouter/free. Model free boleh bertukar dan had harian dia rendah."},
+  deepseek:{label:"DeepSeek",model:"deepseek-flash",hint:"Berbayar tetapi murah. Kalau model kosong, guna deepseek-flash."},
+  openai:{label:"OpenAI",model:"gpt-4o-mini",hint:"Berbayar ikut token. Kalau model kosong, guna gpt-4o-mini."}
+};
+let currentProvider = PROVIDERS[settings.provider] ? settings.provider : "gemini";
+function sessionKeys(){ try{return JSON.parse(sessionStorage.getItem("myartikel_api_keys")||"{}");}catch(e){return {};} }
+function providerModel(provider){ return settings.providerModels?.[provider] || (settings.provider===provider ? settings.model||"" : ""); }
+function providerKey(provider){
+  if($("rememberKey")?.checked) return settings.providerKeys?.[provider] || (settings.provider===provider ? settings.apiKey||"" : "");
+  return sessionKeys()[provider] || (settings.provider===provider ? sessionStorage.getItem("myartikel_api_key")||"" : "");
+}
+function stashProviderInputs(){
+  settings.providerModels={...(settings.providerModels||{}),[currentProvider]:$("model").value.trim()};
+  if($("rememberKey").checked){
+    settings.providerKeys={...sessionKeys(),...(settings.providerKeys||{}),[currentProvider]:$("apiKey").value.trim()};
+  }else{
+    const keys={...(settings.providerKeys||{}),...sessionKeys(),[currentProvider]:$("apiKey").value.trim()};
+    sessionStorage.setItem("myartikel_api_keys",JSON.stringify(keys));
+    if(settings.providerKeys) delete settings.providerKeys[currentProvider];
+  }
+}
+function loadProviderInputs(provider){
+  currentProvider=PROVIDERS[provider]?provider:"gemini";
+  $("model").value=providerModel(currentProvider);
+  $("model").placeholder=PROVIDERS[currentProvider].model;
+  $("apiKey").value=providerKey(currentProvider);
+  $("providerHint").textContent=PROVIDERS[currentProvider].hint;
+}
+function changeProvider(){ stashProviderInputs(); loadProviderInputs($("provider").value); syncByok(); }
 
 const sample = {
   id:"contoh", title:"Contoh: Kenapa Nokia jatuh?", topic:"Kenapa Nokia jatuh walaupun pernah kuasai dunia", notes:"Nokia kuat pada hardware. Apple dan Android ubah permainan kepada software, apps, dan ekosistem.",
@@ -440,8 +475,10 @@ async function callAI(task){
   const endpoint=AI_ENDPOINT;
   if(!endpoint||endpoint.includes("YOUR-WORKER"))throw new Error("Enjin AI belum aktif buat masa ni. Kau masih boleh guna contoh, edit draft, dan quality panel.");
   const mode=settings.aiMode||"default";
-  const apiKey=settings.rememberKey?settings.apiKey:sessionStorage.getItem("myartikel_api_key");
-  const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,provider:settings.provider||"gemini",model:settings.model||"",apiKey:mode==="byok"?apiKey:"",task,message:buildPrompt(task),context:collectDraft(),history:[]})});
+  const provider=PROVIDERS[settings.provider]?settings.provider:"gemini";
+  const model=settings.providerModels?.[provider]||settings.model||"";
+  const apiKey=settings.rememberKey?(settings.providerKeys?.[provider]||settings.apiKey||""):(sessionKeys()[provider]||sessionStorage.getItem("myartikel_api_key")||"");
+  const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,provider,model,apiKey:mode==="byok"?apiKey:"",task,message:buildPrompt(task),context:collectDraft(),history:[]})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.ok)throw new Error(data.error||"Enjin AI gagal jawab. Cuba lagi.");
   return data.text||"";
@@ -499,9 +536,9 @@ function saveDraft(){
   currentId=d.id; saveAll(); renderHome(); renderLibrary(); setStatus("Draft disimpan.");
 }
 function renderSettings(){
-  $("aiMode").value=settings.aiMode||"default"; $("provider").value=settings.provider||"gemini";
-  $("model").value=settings.model||""; $("rememberKey").checked=!!settings.rememberKey;
-  $("apiKey").value=settings.rememberKey?(settings.apiKey||""):(sessionStorage.getItem("myartikel_api_key")||"");
+  $("aiMode").value=settings.aiMode||"default"; $("provider").value=PROVIDERS[settings.provider]?settings.provider:"gemini";
+  $("rememberKey").checked=!!settings.rememberKey;
+  loadProviderInputs($("provider").value);
   $("defaultCategory").value=settings.defaultCategory||"Sejarah"; $("defaultStyle").value=settings.defaultStyle||"Bercerita";
   $("defaultPlatform").value=settings.defaultPlatform||"Threads"; $("defaultLength").value=settings.defaultLength||"Sederhana";
   $("styleProfile").value=settings.styleProfile||""; $("avoidPhrases").value=settings.avoidPhrases||"";
@@ -513,12 +550,16 @@ function renderSettings(){
 function syncByok(){
   const byok=$("aiMode").value==="byok";
   $("byokFields").classList.toggle("hidden",!byok);
-  $("aiStatus").textContent=byok?`BYOK ${$("provider").value==="gemini"?"Gemini":"OpenAI"}`:(AI_ENDPOINT.includes("ai.example.com")?"Mode tempatan":"AI Default");
-  if(!$("model").value)$("model").placeholder=$("provider").value==="gemini"?"gemini-2.5-flash":"gpt-4o-mini";
+  const provider=PROVIDERS[$("provider").value]?$("provider").value:"gemini";
+  $("aiStatus").textContent=byok?`BYOK ${PROVIDERS[provider].label}`:(AI_ENDPOINT.includes("ai.example.com")?"Mode tempatan":"AI Default");
+  $("model").placeholder=PROVIDERS[provider].model;
+  $("providerHint").textContent=PROVIDERS[provider].hint;
 }
 function saveSettings(){
-  settings={aiMode:$("aiMode").value,provider:$("provider").value,model:$("model").value.trim(),rememberKey:$("rememberKey").checked,apiKey:$("rememberKey").checked?$("apiKey").value.trim():"",defaultCategory:$("defaultCategory").value,defaultStyle:$("defaultStyle").value,defaultPlatform:$("defaultPlatform").value,defaultLength:$("defaultLength").value,styleProfile:$("styleProfile").value.trim(),avoidPhrases:$("avoidPhrases").value.trim()};
-  if(!settings.rememberKey)sessionStorage.setItem("myartikel_api_key",$("apiKey").value.trim());
+  stashProviderInputs();
+  const rememberKey=$("rememberKey").checked;
+  settings={...settings,aiMode:$("aiMode").value,provider:currentProvider,model:settings.providerModels[currentProvider]||"",providerModels:settings.providerModels,providerKeys:rememberKey?(settings.providerKeys||{}):{},rememberKey,apiKey:rememberKey?(settings.providerKeys?.[currentProvider]||""):"",defaultCategory:$("defaultCategory").value,defaultStyle:$("defaultStyle").value,defaultPlatform:$("defaultPlatform").value,defaultLength:$("defaultLength").value,styleProfile:$("styleProfile").value.trim(),avoidPhrases:$("avoidPhrases").value.trim()};
+  if(!rememberKey)sessionStorage.setItem("myartikel_api_key",$("apiKey").value.trim());
   saveAll(); renderSettings(); renderOutput(); alert("Settings disimpan.");
 }
 function bind(){
@@ -539,11 +580,11 @@ function bind(){
   document.querySelectorAll("#outputTabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#outputTabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab));renderOutput();});
   document.querySelector('[data-copy="article"]').onclick=()=>copyText($("article").value);
   ["searchDraft","filterCategory","filterStatus"].forEach(id=>$(id).addEventListener("input",renderLibrary));
-  $("aiMode").onchange=syncByok; $("provider").onchange=syncByok;
+  $("aiMode").onchange=syncByok; $("provider").onchange=changeProvider;
   $("saveSettingsBtn").onclick=saveSettings;
   $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(drafts,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="myartikel-drafts.json";a.click();};
   $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());if(Array.isArray(data)){drafts=data;saveAll();renderHome();renderLibrary();alert("Draft diimport.");}};
-  $("resetBtn").onclick=()=>{if(confirm("Padam semua draft dan settings dalam browser ini?")){localStorage.removeItem("myartikel_drafts");localStorage.removeItem("myartikel_settings");localStorage.removeItem("myartikel_learning");location.reload();}};
+  $("resetBtn").onclick=()=>{if(confirm("Padam semua draft dan settings dalam browser ini?")){localStorage.removeItem("myartikel_drafts");localStorage.removeItem("myartikel_settings");localStorage.removeItem("myartikel_learning");sessionStorage.removeItem("myartikel_api_key");sessionStorage.removeItem("myartikel_api_keys");location.reload();}};
 }
 initChoices(); bind(); newDraft(); renderHome(); renderLibrary(); renderSettings();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
