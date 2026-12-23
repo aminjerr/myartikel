@@ -1,15 +1,14 @@
 # MyArtikel
 
-MyArtikel ialah web app artikel untuk Threads dan Facebook dengan kategori, gaya penulisan, sumber manual, dakwaan, quality panel, library draft, AI Default, dan BYOK.
+MyArtikel ialah web app artikel untuk Threads dan Facebook dengan kategori, gaya penulisan, sumber manual, dakwaan, quality panel, library draft, AI Default, BYOK, dan mode tempatan jika enjin AI belum aktif atau gagal jawab.
+
+Struktur ikut gaya AyatLaku: app utama duduk dalam satu `index.html`, alamat enjin AI embed dalam kod, dan pengguna hanya nampak pilihan AI Default atau BYOK.
 
 ## Struktur
 
 ```text
 myartikel/
   index.html
-  style.css
-  app.js
-  config.js
   manifest.webmanifest
   sw.js
   icon.svg
@@ -31,15 +30,19 @@ myartikel/
 
 Ikut arahan dalam `worker/README.md`.
 
-Selepas Worker siap, edit `config.js`:
+Selepas Worker siap, buka `index.html`, cari baris ini:
 
 ```js
-window.MYARTIKEL_CONFIG = {
-  AI_ENDPOINT: "https://alamat-enjin-ai-kau"
-};
+const AI_ENDPOINT = "https://ai.example.com";
 ```
 
-Alamat ini tidak dipaparkan dalam UI. Pengguna hanya nampak pilihan **AI Default** atau **BYOK** dalam Settings.
+Tukar kepada URL Worker kau:
+
+```js
+const AI_ENDPOINT = "https://alamat-enjin-ai-kau";
+```
+
+Alamat ini tidak dipaparkan dalam UI. Pengguna hanya nampak **AI Default**, **BYOK**, atau **Mode tempatan** dalam Settings.
 
 ## Nota versi 1
 
@@ -48,3 +51,4 @@ Alamat ini tidak dipaparkan dalam UI. Pengguna hanya nampak pilihan **AI Default
 - Draft disimpan dalam browser pengguna.
 - BYOK menyokong Gemini dan OpenAI.
 - AI Default guna Workers AI Llama melalui binding `AI`.
+- Jika enjin AI belum aktif atau gagal, app guna mode tempatan untuk susun draft asas dari nota pengguna.

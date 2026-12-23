@@ -16,7 +16,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-Selepas deploy, salin URL Worker dan isi dalam `../config.js` pada `AI_ENDPOINT`.
+Selepas deploy, salin URL Worker dan tukar `AI_ENDPOINT` dalam `../index.html`.
 
 ## Deploy melalui Cloudflare Dashboard
 
@@ -24,7 +24,7 @@ Selepas deploy, salin URL Worker dan isi dalam `../config.js` pada `AI_ENDPOINT`
 2. Paste kandungan `worker.js`.
 3. Tambah Workers AI binding bernama `AI`.
 4. Deploy.
-5. Isi URL Worker dalam `../config.js`.
+5. Tukar `AI_ENDPOINT` dalam `../index.html` kepada URL Worker.
 
 ## Domain dibenarkan
 
