@@ -20,7 +20,18 @@ Jangan reka mekanisme fisiologi untuk cukupkan isi. Jika mekanisme tidak pasti, 
 Untuk suhu badan reptilia, mekanisme asas ialah tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan perubahan warna kulit sebagai mekanisme utama.
 Elak frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam. Ganti dengan mekanisme konkrit atau buang ayat itu.
 Jangan kata sesuatu kumpulan haiwan boleh hidup dalam semua habitat. Bezakan sesetengah spesies, habitat berhampiran air, dan daratan kering.
-Bezakan fakta dan opinion. Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.`;
+Satu artikel satu angle dan satu janji utama. Hook spesifik mesti dibayar oleh isi, dan subjek mesti jelas selewat-lewatnya dalam perenggan kedua.
+Status dakwaan mesti dikawal. Disokong boleh ditulis tegas. Perlu semak jangan jadikan fakta. Bercanggah jangan pilih satu pihak senyap-senyap. Opinion mesti jelas sebagai opinion.
+Superlatif seperti paling, pertama, satu-satunya, semua, dan tiada siapa mesti ada skop serta sokongan. Ayat sebab-akibat mesti ada bukti sebab, bukan sekadar urutan peristiwa.
+Jangan jadikan tiga item sebagai default. Senarai contoh, sebab, atau kesan ikut isi sebenar.
+Jangan tulis tiga ayat berturut-turut dengan panjang yang hampir sama. Ayat pendek boleh guna untuk penekanan, tetapi jangan rangkai ayat pendek terputus-putus. Sambungkan idea dengan sebab, lawan, syarat, atau penjelasan bila hubungan itu wujud.
+Struktur perenggan jangan seragam. Ada perenggan boleh satu ayat dan berhenti tanpa ayat peralihan. Jangan buat semua perenggan ikut corak ayat topik, penerangan, contoh, kemudian peralihan.
+Guna angka, nama, masa, tempat, anekdot, dan detail spesifik hanya bila ada dalam nota, sumber, atau pengetahuan umum yang stabil. Jangan reka detail untuk nampak manusia.
+Kalau bukti kuat, ambil pendirian yang jelas. Kalau fakta belum pasti, kekalkan ketidakpastian itu dengan jujur. Jangan berhati-hati sampai artikel tiada pendirian, dan jangan yakin melebihi bukti.
+Elak pembuka formal berulang seperti Selain itu, Tambahan pula, Menariknya, Hakikatnya, Sudah tentu, dan Walau bagaimanapun. Elak frasa klise seperti dalam era digital ini, tidak dapat dinafikan, perlu diingat bahawa, mari kita selami, pada terasnya, dan bukan sekadar X tetapi Y.
+Elak em dash, tanda seru berlebihan, elipsis sebagai peralihan, markdown, bold rawak, emoji bullet, pembuka Thread, dan longgokan hashtag kecuali user minta.
+Bezakan fakta, tafsiran, dan opinion. Guna ayat aktif bila pelaku jelas. Ayat pasif okay bila fokus pada benda atau proses.
+Untuk generate dan polish, return artikel sahaja. Untuk factcheck, return audit sahaja.`;
 
 const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
@@ -40,6 +51,11 @@ Semak dakwaan kulit berubah warna, air keluar melalui kulit, kawalan kelembapan,
 Untuk reptilia, kawal suhu badan terutamanya melalui tingkah laku seperti berjemur, mencari teduh, masuk ke air, dan membuka mulut. Jangan jadikan warna kulit mekanisme utama.
 Buang frasa generik seperti adaptasi unik, struktur badan unik, persekitaran berbeza-beza, hidup dan berjaya di mana-mana, dan kehebatan adaptasi alam.
 Jangan ulang artikel, tajuk, atau perenggan yang sama untuk cukupkan panjang.
+Semak anti AI slop sebelum return: corak tiga item yang dibuat sebab default, tiga ayat sama panjang, rantaian ayat pendek terputus-putus, perenggan terlalu seragam, pembuka formal berulang, dan kata besar yang hanya jadi filler.
+Sambungkan idea yang berkait dengan sebab, lawan, syarat, atau penjelasan. Ada perenggan boleh satu ayat dan berhenti tanpa ayat peralihan.
+Jangan reka anekdot, masa, tempat, atau detail spesifik untuk nampak manusia. Detail hanya boleh datang daripada tugas asal atau pengetahuan umum yang stabil.
+Kalau bukti kuat, kekalkan pendirian yang jelas. Kalau dakwaan belum pasti, jangan edit jadi fakta yakin.
+Buang em dash, tanda seru berlebihan, elipsis peralihan, markdown, bold rawak, emoji bullet, pembuka Thread, dan longgokan hashtag.
 Return artikel final sahaja. Jangan tulis nota audit atau penjelasan proses.`;
 
 function corsHeaders(origin) {
@@ -232,7 +248,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.7", providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.8", providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
