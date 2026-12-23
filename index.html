@@ -205,7 +205,7 @@ const STYLES = {
   "Matang":"Editorial, tenang, ada nuansa",
   "Bercerita":"Mulakan dengan scene atau detail konkrit, reveal mekanisme perlahan, penutup ada makna"
 };
-const BANNED = ["dalam era digital ini","tidak dapat dinafikan","perlu diingat bahawa","kesimpulannya","dalam kesimpulan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia"];
+const BANNED = ["dalam era digital ini","tidak dapat dinafikan","perlu diingat bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia"];
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -391,15 +391,22 @@ function buildPrompt(task){
   const categoryRules=CATEGORIES[d.category];
   const styleRules=STYLES[d.style];
   const base=`Topik: ${d.topic}\nKategori: ${d.category}\nChecklist kategori: ${categoryRules}\nTag: ${d.tags}\nAngle: ${d.angle}\nGaya: ${d.style} (${styleRules})\nPlatform: ${d.platform}\nPanjang: ${d.length}\nHook: ${d.hook}\nAudiens: ${d.audiens}\nNota user:\n${d.notes}\n\nSumber manual:\n${d.sources.map((s,i)=>`${i+1}. ${s.title} ${s.url}\n${s.note}`).join("\n")||"Tiada sumber diberi."}\n\nDakwaan utama:\n${d.claims.map(c=>`- [${c.status}] ${c.text}`).join("\n")||"Tiada."}\n\nProfil gaya user:\n${settings.styleProfile||"Tiada."}\nFrasa perlu elak:\n${settings.avoidPhrases||"Tiada."}`;
-  if(task==="factcheck")return `Audit fakta draft ini. Keluarkan dakwaan, status Disokong, Perlu semak, Bercanggah, atau Opinion, dan sebab. Semak kelas haiwan, anatomi, mekanisme, angka, tarikh, dan superlative. Tandakan juga ayat berulang dan perkataan bunyi Indonesia. Jangan reka sumber baharu.\n\n${base}\n\nDraft:\n${d.article}`;
-  if(task==="polish")return `Cantikkan gaya draft ini ikut gaya ${d.style}. Kekalkan nama, nombor, tarikh, dan fakta yang betul. Jika ada fakta asas yang jelas salah, betulkan dan jangan kekalkan kesilapan itu. Tukar bahasa kepada Bahasa Melayu Malaysia, buang ayat berulang, filler, superlative kosong, dan frasa klise. Variasikan panjang ayat dan guna ayat aktif. Return artikel sahaja.\n\n${base}\n\nDraft:\n${d.article}`;
+  if(task==="factcheck")return `Audit fakta draft ini. Keluarkan dakwaan, status Disokong, Perlu semak, Bercanggah, atau Opinion, dan sebab. Semak mekanisme utama, kelas haiwan, anatomi, angka, tarikh, dan superlative. Tandakan juga ayat berulang dan perkataan bunyi Indonesia. Jangan reka sumber baharu.\n\n${base}\n\nDraft:\n${d.article}`;
+  if(task==="polish")return `Cantikkan gaya draft ini ikut gaya ${d.style}. Kekalkan nama, nombor, tarikh, dan fakta yang betul. Jika fakta asas jelas salah atau mekanisme utama tertinggal, betulkan. Tukar bahasa kepada Bahasa Melayu Malaysia, buang ayat berulang, filler, superlative kosong, dan frasa klise. Variasikan panjang ayat dan guna ayat aktif. Return artikel sahaja.\n\n${base}\n\nDraft:\n${d.article}`;
   return `Tulis artikel induk Bahasa Melayu Malaysia untuk ${d.platform}. Return artikel sahaja, tanpa nota proses.
+
+SEBELUM TULIS, SEMAK DALAM KEPALA:
+- Apa jawapan terus kepada soalan topik?
+- Apa mekanisme utama yang buat perkara itu berlaku?
+- Apa struktur, organ, proses, atau faktor utama yang terlibat?
+- Apa had, pengecualian, atau nuansa penting?
+Jangan paparkan semakan ini. Terus tulis artikel.
 
 SASARAN PANJANG:
 - Pendek: 180 hingga 280 patah perkataan.
 - Sederhana: 380 hingga 560 patah perkataan.
 - Panjang: 650 hingga 900 patah perkataan.
-Ikut pilihan Panjang dalam data di bawah.
+Ikut pilihan Panjang dalam data di bawah. Jangan berhenti awal jika sasaran belum cukup.
 
 STRUKTUR:
 1. Tajuk spesifik dan jujur. Elak tajuk umum seperti Kisah Mengagumkan atau Rahsia Luar Biasa.
@@ -408,19 +415,21 @@ STRUKTUR:
 4. Isi utama 3 hingga 5 point. Setiap perenggan mesti tambah fakta, mekanisme, contoh, atau nuansa baharu.
 5. Penutup pendek yang bagi makna baharu. Jangan ulang ayat pembuka dengan perkataan lain.
 
-FAKTA:
+FAKTA DAN MEKANISME:
 - Nota, sumber, dan dakwaan user ialah keutamaan. Jangan lawan fakta yang user bagi tanpa sebab.
 - Jika tiada sumber, pengetahuan umum yang stabil dibenarkan untuk mekanisme asas.
+- Terangkan mekanisme utama dahulu. Jangan ganti mekanisme utama dengan ciri umum yang tidak jawab soalan.
+- Untuk haiwan, kenal pasti organ atau struktur badan utama yang buat fungsi itu berlaku. Contohnya buaya berenang terutamanya dengan hayunan ekor berotot dari sisi ke sisi. Kaki berselaput hanya bantu kawal arah, brek, dan bergerak di air cetek atau darat.
+- Semak kelas haiwan dan anatomi asas. Jangan pinjam organ haiwan lain. Buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip.
 - Jangan reka angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber.
 - Elak superlative tanpa sokongan seperti paling unik, paling menakutkan, atau paling hebat.
 - Dakwaan spesifik yang berisiko mesti ditandakan [PERLU SEMAK].
-- Untuk haiwan dan sains, semak kelas haiwan dan anatomi asas sebelum tulis. Jangan pinjam organ haiwan lain. Contoh kesilapan: buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip. Buaya berenang terutamanya dengan hayunan ekor berotot dan dibantu kaki berselaput.
 - Bezakan fakta, tafsiran, dan opinion.
 
 BAHASA:
 - Bahasa Melayu Malaysia natural, sesuai baca atas phone. Perenggan pendek.
-- Elak perkataan dan bunyi Indonesia: lingkungan, karena, memungkinkan, berbagai, dapat melakukan ini.
-- Guna persekitaran, sebab, membolehkan, pelbagai, boleh buat begini.
+- Elak perkataan dan bunyi Indonesia: lingkungan, karena, memungkinkan, berbagai, penelitian, tubuh, dengan demikian, menyimpulkan, dapat melakukan ini.
+- Guna persekitaran, sebab, membolehkan, pelbagai, kajian, badan, jadi, rumuskan, boleh buat begini.
 - Elak frasa generik: luar biasa, menakjubkan, mengagumkan, dalam kesimpulan, telah mengejutkan kita.
 - Jangan ulang idea sama. Jika ayat baharu tidak tambah maklumat, buang ayat itu.
 - Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.

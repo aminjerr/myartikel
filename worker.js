@@ -8,13 +8,26 @@ const ALLOWED_ORIGINS = new Set([
 
 const SYSTEM_PROMPT = `Kau ialah enjin penulisan MyArtikel.
 Tulis dalam Bahasa Melayu Malaysia yang natural dan sedap dibaca atas phone.
-Elak perkataan bunyi Indonesia seperti lingkungan, karena, memungkinkan, dan berbagai. Guna persekitaran, sebab, membolehkan, dan pelbagai.
+Elak perkataan bunyi Indonesia seperti lingkungan, karena, memungkinkan, berbagai, penelitian, tubuh, dengan demikian, dan menyimpulkan. Guna persekitaran, sebab, membolehkan, pelbagai, kajian, badan, jadi, dan rumuskan.
 Setiap perenggan mesti tambah fakta, mekanisme, contoh, atau nuansa baharu. Jangan ulang idea sama dengan ayat lain.
 Hook mesti konkrit dan dibayar oleh isi. Elak tajuk umum, clickbait kosong, dan superlative tanpa sokongan.
 Kekalkan fakta, nama, nombor, dan tarikh yang diberi user. Jangan reka harga, spesifikasi, petikan, rekod, atau sumber.
 Jika tiada sumber, guna pengetahuan umum yang stabil untuk mekanisme asas. Dakwaan spesifik yang berisiko tandakan [PERLU SEMAK].
-Untuk haiwan dan sains, semak kelas haiwan dan anatomi asas. Jangan pinjam organ haiwan lain. Contohnya buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip.
+Untuk haiwan dan sains, semak kelas haiwan, anatomi asas, dan mekanisme utama. Jangan pinjam organ haiwan lain dan jangan ganti mekanisme utama dengan ciri umum. Contohnya buaya ialah reptilia semiakuatik, bukan haiwan laut, tiada sirip, dan berenang terutamanya dengan hayunan ekor berotot.
 Bezakan fakta dan opinion. Variasikan panjang ayat. Guna ayat aktif dan kata kerja konkrit.`;
+
+const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+
+const EDITOR_PROMPT = `Kau ialah editor MyArtikel. Tulis semula draft menjadi artikel final Bahasa Melayu Malaysia.
+Semak tugas asal, sasaran panjang, gaya, platform, dan angle. Kekalkan tajuk jika tajuk itu spesifik dan jujur.
+Betulkan fakta asas, kelas haiwan, anatomi, dan mekanisme. Tambah mekanisme utama yang tertinggal jika ia pengetahuan umum yang stabil.
+Buang ayat berulang, filler, superlative kosong, perenggan umum tentang kajian, dan penutup yang hanya ulang isi.
+Tukar perkataan bunyi Indonesia kepada Bahasa Melayu Malaysia: lingkungan kepada persekitaran, karena kepada sebab, memungkinkan kepada membolehkan, berbagai kepada pelbagai, penelitian kepada kajian, tubuh kepada badan, dengan demikian kepada jadi, menyimpulkan kepada rumuskan.
+Jangan tambah angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber yang tiada dalam tugas asal.
+Hook mesti konkrit, jawapan awal mesti jelas, setiap perenggan mesti tambah maklumat baharu, dan penutup mesti bagi makna baharu.
+Ikut sasaran panjang dalam tugas asal. Jangan pendekkan artikel Sederhana menjadi artikel Pendek.
+Return artikel final sahaja. Jangan tulis nota audit atau penjelasan proses.`;
 
 function corsHeaders(origin) {
   return {
@@ -36,17 +49,45 @@ function cleanModel(provider, model) {
   if (value) return value;
   return provider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash";
 }
-async function runDefault(env, message) {
-  if (!env.AI) throw new Error("Workers AI binding belum diset. Tambah binding bernama AI.");
-  const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
+async function runWorkersModel(env, model, systemPrompt, message, maxTokens = 1600, temperature = 0.55) {
+  const result = await env.AI.run(model, {
     messages: [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: systemPrompt },
       { role: "user", content: message }
     ],
-    max_tokens: 1800,
-    temperature: 0.55
+    max_tokens: maxTokens,
+    temperature
   });
   return result.response || result.result?.response || "";
+}
+
+async function runDefault(env, message, task = "generate") {
+  if (!env.AI) throw new Error("Workers AI binding belum diset. Tambah binding bernama AI.");
+
+  let model = DEFAULT_MODEL;
+  let draft = "";
+  try {
+    draft = await runWorkersModel(env, model, SYSTEM_PROMPT, message, 1600, 0.6);
+  } catch (error) {
+    model = FALLBACK_MODEL;
+    draft = await runWorkersModel(env, model, SYSTEM_PROMPT, message, 1600, 0.55);
+  }
+
+  if (!draft.trim() || task === "factcheck") return { text: draft, model };
+
+  try {
+    const edited = await runWorkersModel(
+      env,
+      model,
+      EDITOR_PROMPT,
+      `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
+      1600,
+      0.35
+    );
+    return { text: edited.trim() ? edited : draft, model };
+  } catch (error) {
+    return { text: draft, model };
+  }
 }
 async function runGemini(apiKey, model, message) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -93,7 +134,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.2", aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.3", model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
@@ -115,15 +156,18 @@ export default {
 
     try {
       let text = "";
+      let usedModel = model;
       if (mode === "default") {
-        text = await runDefault(env, message);
+        const result = await runDefault(env, message, body.task || "generate");
+        text = result.text;
+        usedModel = result.model;
       } else {
         const apiKey = String(body.apiKey || "").trim();
         if (!apiKey) return json({ ok:false, error:"API key BYOK belum diisi." }, 400, origin);
         text = provider === "openai" ? await runOpenAI(apiKey, model, message) : await runGemini(apiKey, model, message);
       }
       if (!text.trim()) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
-      return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? "@cf/meta/llama-3.1-8b-instruct-fast" : model }, 200, origin);
+      return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? usedModel : model }, 200, origin);
     } catch (error) {
       return json({ ok:false, error:error.message || "Enjin AI gagal." }, 500, origin);
     }
