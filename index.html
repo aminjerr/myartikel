@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b2a">
+  <title>MyArtikel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+:root{--bg:#f7f5f0;--card:#fff;--text:#171b2a;--muted:#6f7686;--line:#e7e1d6;--gold:#d6ad72;--navy:#171b2a;--soft:#fbf8f1;--danger:#b42318}
+body.dark{--bg:#10131d;--card:#1a1f2e;--text:#f5f1e8;--muted:#a7adbb;--line:#2b3247;--soft:#22283a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:92px}
+main{max-width:980px;margin:auto;padding:18px}.topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-size:28px;font-weight:900;letter-spacing:-.04em}.brand span{color:var(--gold)}.tagline,.muted,p{color:var(--muted);line-height:1.55}.icon-btn{width:42px;height:42px;border-radius:50%}
+.view{display:none}.view.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin:16px 0;box-shadow:0 12px 32px rgba(23,27,42,.06)}
+.hero h1{font-size:clamp(32px,7vw,58px);line-height:.98;letter-spacing:-.05em;margin:8px 0}h1{letter-spacing:-.04em}h2{margin:24px 0 10px}
+button,.file-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:12px 16px;font-weight:750;cursor:pointer}.primary{background:var(--navy);color:#fff;border-color:var(--navy)}body.dark .primary{background:var(--gold);color:#171b2a;border-color:var(--gold)}.ghost{background:var(--soft)}.danger{color:var(--danger)}.small{padding:8px 12px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+label{display:grid;gap:7px;font-weight:750}.label{font-weight:800;margin-bottom:8px}input,textarea,select{width:100%;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:16px;padding:13px 14px;font:inherit}textarea{resize:vertical;line-height:1.65}
+.stack{display:grid;gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row-between,.section-head{display:flex;justify-content:space-between;gap:14px;align-items:start}.align-end{align-self:end}.hidden{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:9px}.chip.active,.style-card.active,.category-card.active{background:var(--navy);color:#fff;border-color:var(--navy)}body.dark .chip.active,body.dark .style-card.active{background:var(--gold);color:#171b2a}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.category-card{text-align:left;border-radius:20px;padding:18px}.category-card b{display:block;font-size:18px}.category-card span{color:var(--muted);font-weight:500}
+.style-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.style-card{text-align:left;border-radius:18px;padding:15px}.style-card b{display:block}.style-card span{font-size:13px;color:var(--muted);font-weight:500}.style-card.active span{color:inherit;opacity:.78}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px}.stat b{font-size:26px;display:block}.stat span{color:var(--muted)}
+.item{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:15px}.item h3{margin:0 0 6px}.meta{font-size:13px;color:var(--muted)}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:800;margin:2px}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold);border-color:var(--gold);color:#171b2a}.tab-panel{display:none}.tab-panel.active{display:grid}
+.quality-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.quality-status{font-size:20px;font-weight:900}.checklist{display:grid;gap:9px;margin-top:14px}.check-item{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:9px}.ok{color:#16803c;font-weight:900}.warn{color:#b54708;font-weight:900}.bad{color:var(--danger);font-weight:900}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.16)}.bottom-nav button{border:0;background:transparent}.bottom-nav button.active{background:var(--navy);color:#fff}body.dark .bottom-nav button.active{background:var(--gold);color:#171b2a}
+.status{min-height:24px;font-weight:750}.check{display:flex;align-items:center;gap:9px}.check input{width:auto}.file-btn{display:inline-flex;align-items:center}.file-btn input{display:none}hr{border:0;border-top:1px solid var(--line);width:100%}
+@media(max-width:720px){main{padding:14px}.grid2,.grid3,.style-grid{grid-template-columns:1fr}.category-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.card{padding:16px;border-radius:20px}.bottom-nav button{font-size:13px;padding:11px 4px}.section-head{display:grid}}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">My<span>Artikel</span></div>
+      <div class="tagline">Artikel Threads dan Facebook dengan fakta boleh semak.</div>
+    </div>
+    <button id="themeBtn" class="icon-btn" aria-label="Tukar tema">◐</button>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero card">
+        <h1>Tulis artikel yang orang nak baca sampai habis.</h1>
+        <p>Pilih kategori, gaya, dan platform. MyArtikel bantu susun angle, fakta, hook, dan output siap copy.</p>
+        <button class="primary" data-go="create">Buat artikel baharu</button>
+        <button class="ghost" id="sampleBtn">Tengok contoh</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <h2>Kategori</h2>
+      <div class="category-grid" id="homeCategories"></div>
+      <h2>Draft terkini</h2>
+      <div id="recentDrafts" class="stack"></div>
+    </section>
+
+    <section id="view-create" class="view">
+      <div class="section-head">
+        <div><h1>Buat Artikel</h1><p>Isi idea, fakta, dan gaya. Output boleh edit sebelum post.</p></div>
+        <button class="ghost" id="newBtn">Baharu</button>
+      </div>
+
+      <div class="card stack">
+        <label>Tajuk atau topik<input id="topic" placeholder="Contoh: Kenapa Nokia jatuh walaupun pernah kuasai dunia"></label>
+        <label>Nota atau fakta yang kau tahu<textarea id="notes" rows="5" placeholder="Tulis point penting, angka, tarikh, atau pengalaman sendiri."></textarea></label>
+        <div>
+          <div class="label">Kategori</div>
+          <div class="chips" id="categoryChips"></div>
+        </div>
+        <label>Tag<input id="tags" placeholder="Malaysia, nostalgia, teknologi"></label>
+        <div class="grid2">
+          <label>Angle<select id="angle"><option>Fakta pelik</option><option>Kisah di sebalik</option><option>Mitos lawan fakta</option><option>Bandingan</option><option>Tutorial</option><option>Review</option><option>Timeline</option><option>Opinion</option></select></label>
+          <label>Audiens<input id="audience" placeholder="Pembaca umum"></label>
+        </div>
+        <div>
+          <div class="label">Gaya penulisan</div>
+          <div class="style-grid" id="styleGrid"></div>
+        </div>
+        <div class="grid3">
+          <label>Platform<select id="platform"><option>Threads</option><option>Facebook</option><option>Kedua-dua</option></select></label>
+          <label>Panjang<select id="length"><option>Pendek</option><option selected>Sederhana</option><option>Panjang</option></select></label>
+          <label>Hook<select id="hook"><option>Biasa</option><option selected>Menarik</option><option>Viral berfakta</option></select></label>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-head"><div><h2>Fakta dan Sumber</h2><p>Tambah sumber manual supaya dakwaan boleh disemak.</p></div></div>
+        <div class="grid2">
+          <label>Tajuk sumber<input id="sourceTitle" placeholder="Nama artikel atau laman"></label>
+          <label>URL<input id="sourceUrl" placeholder="https://..."></label>
+        </div>
+        <label>Nota fakta dari sumber<textarea id="sourceNote" rows="3" placeholder="Fakta penting yang sumber ini sokong."></textarea></label>
+        <button class="ghost" id="addSourceBtn">Tambah sumber</button>
+        <div id="sourceList" class="stack"></div>
+        <hr>
+        <label>Dakwaan utama<input id="claimText" placeholder="Contoh: Harga bermula RM1,299"></label>
+        <div class="grid2">
+          <label>Status dakwaan<select id="claimStatus"><option>Disokong</option><option>Perlu semak</option><option>Bercanggah</option><option>Opinion</option></select></label>
+          <button class="ghost align-end" id="addClaimBtn">Tambah dakwaan</button>
+        </div>
+        <div id="claimList" class="stack"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="generateBtn">Jana artikel</button>
+        <button class="ghost" id="factBtn">Semak fakta</button>
+        <button class="ghost" id="polishBtn">Cantikkan gaya</button>
+        <button class="ghost" id="saveBtn">Simpan draft</button>
+      </div>
+      <p id="statusMsg" class="status"></p>
+
+      <div class="card">
+        <div class="tabs" id="outputTabs">
+          <button class="active" data-tab="article">Artikel Induk</button>
+          <button data-tab="threads">Threads</button>
+          <button data-tab="facebook">Facebook</button>
+          <button data-tab="facts">Fakta</button>
+          <button data-tab="visual">Visual</button>
+        </div>
+        <div id="tab-article" class="tab-panel active stack">
+          <div class="row-between"><span id="wordCount">0 perkataan</span><button class="small" data-copy="article">Copy</button></div>
+          <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Kau juga boleh tulis atau paste draft sendiri."></textarea>
+          <div class="row">
+            <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
+            <button class="ghost" id="likeBtn">Suka output</button>
+            <button class="ghost" id="dislikeBtn">Tak suka</button>
+          </div>
+        </div>
+        <div id="tab-threads" class="tab-panel stack"></div>
+        <div id="tab-facebook" class="tab-panel stack"></div>
+        <div id="tab-facts" class="tab-panel stack"></div>
+        <div id="tab-visual" class="tab-panel stack"></div>
+      </div>
+
+      <div class="card" id="qualityPanel"></div>
+    </section>
+
+    <section id="view-library" class="view">
+      <div class="section-head"><div><h1>Artikel Saya</h1><p>Draft tersimpan dalam browser ini.</p></div></div>
+      <div class="card grid3">
+        <label>Cari<input id="searchDraft" placeholder="Tajuk atau tag"></label>
+        <label>Kategori<select id="filterCategory"><option value="">Semua</option></select></label>
+        <label>Status<select id="filterStatus"><option value="">Semua</option><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
+      </div>
+      <div id="libraryList" class="stack"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <h1>Settings</h1>
+      <div class="card stack">
+        <h2>AI</h2>
+        <label>Mod AI<select id="aiMode"><option value="default">AI Default</option><option value="byok">BYOK</option></select></label>
+        <div id="byokFields" class="stack hidden">
+          <label>Provider<select id="provider"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+          <label>Model<input id="model" placeholder="gemini-2.5-flash"></label>
+          <label>API key<input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key sendiri"></label>
+          <label class="check"><input type="checkbox" id="rememberKey"> Simpan API key dalam browser</label>
+        </div>
+        <p class="muted" id="aiStatus"></p>
+      </div>
+      <div class="card stack">
+        <h2>Default Artikel</h2>
+        <div class="grid2">
+          <label>Kategori<select id="defaultCategory"></select></label>
+          <label>Gaya<select id="defaultStyle"></select></label>
+          <label>Platform<select id="defaultPlatform"><option>Threads</option><option>Facebook</option><option>Kedua-dua</option></select></label>
+          <label>Panjang<select id="defaultLength"><option>Pendek</option><option>Sederhana</option><option>Panjang</option></select></label>
+        </div>
+      </div>
+      <div class="card stack">
+        <h2>Profil Gaya</h2>
+        <label>Nota gaya<textarea id="styleProfile" rows="4" placeholder="Contoh: ayat pendek, suka contoh Malaysia, elak bahasa terlalu formal."></textarea></label>
+        <label>Frasa perlu elak<textarea id="avoidPhrases" rows="3" placeholder="Satu frasa setiap baris"></textarea></label>
+        <div id="learningBox" class="muted"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="saveSettingsBtn">Simpan settings</button>
+        <button class="ghost" id="exportBtn">Export draft</button>
+        <label class="file-btn">Import draft<input type="file" id="importFile" accept="application/json"></label>
+        <button class="danger" id="resetBtn">Reset data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" data-go="home">Home</button>
+    <button data-go="create">Buat</button>
+    <button data-go="library">Artikel Saya</button>
+    <button data-go="settings">Settings</button>
+  </nav>
+  <script>
+const CATEGORIES = {
+  "Sejarah":"Timeline, tokoh, punca, kesan, fakta lawan mitos",
+  "Automotif":"Varian, spesifikasi, harga, kos milik",
+  "Gadget":"Spesifikasi, harga Malaysia, siapa patut beli",
+  "Teknologi":"Cara berfungsi, kesan, had dan risiko",
+  "Bisnes":"Angka, contoh, peluang, risiko",
+  "Isu Semasa":"Tarikh, pihak terlibat, dakwaan lawan fakta"
+};
+const STYLES = {
+  "Santai":"Macam sembang, ringan, senang hadam",
+  "Tegas":"Pendirian jelas, ayat padat, kurang bunga",
+  "Matang":"Editorial, tenang, ada nuansa",
+  "Bercerita":"Scene, detail konkrit, reveal perlahan"
+};
+const BANNED = ["dalam era digital ini","tidak dapat dinafikan","perlu diingat bahawa","kesimpulannya","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri"];
+const AI_ENDPOINT = "https://ai.example.com"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let selectedCategory = "Sejarah";
+let selectedStyle = "Bercerita";
+let currentId = null;
+let sources = [];
+let claims = [];
+let auditText = "";
+let drafts = JSON.parse(localStorage.getItem("myartikel_drafts") || "[]");
+let settings = JSON.parse(localStorage.getItem("myartikel_settings") || "{}");
+let learning = JSON.parse(localStorage.getItem("myartikel_learning") || '{"category":{},"style":{},"platform":{},"like":0,"dislike":0}');
+
+const sample = {
+  id:"contoh", title:"Contoh: Kenapa Nokia jatuh?", topic:"Kenapa Nokia jatuh walaupun pernah kuasai dunia", notes:"Nokia kuat pada hardware. Apple dan Android ubah permainan kepada software, apps, dan ekosistem.",
+  category:"Sejarah", tags:"Nokia, teknologi, nostalgia", angle:"Kisah di sebalik", style:"Bercerita", platform:"Kedua-dua", length:"Sederhana", hook:"Menarik", audience:"Pembaca umum",
+  sources:[{title:"Contoh sumber",url:"",note:"Ganti dengan sumber sebenar sebelum post."}],
+  claims:[{text:"Nokia pernah jadi jenama telefon dominan.",status:"Perlu semak"},{text:"Ekosistem apps jadi faktor penting era smartphone.",status:"Opinion"}],
+  article:"Dulu, bunyi ringtone Nokia saja orang dah tahu telefon siapa yang berbunyi.\n\nNokia bukan jenama kecil. Dia pernah jadi simbol telefon tahan lasak, bateri lama, dan keypad yang sedap tekan. Masalahnya, dunia berubah lebih laju daripada Nokia sangka.\n\nApple dan Android tidak hanya jual telefon. Mereka jual ekosistem. Apps, internet, kamera, dan pengalaman guna jadi medan perang baharu.\n\nNokia masih pandai buat hardware. Tetapi pengguna mula tanya soalan lain: apps apa ada, update macam mana, dan telefon ini boleh buat apa selain call dan SMS?\n\nDi situlah Nokia mula tertinggal. Bukan sebab orang tiba-tiba benci Nokia. Orang cuma berpindah ke dunia baharu, dan Nokia lambat sampai.",
+  status:"Perlu semak", createdAt:Date.now(), updatedAt:Date.now()
+};
+
+function saveAll(){
+  localStorage.setItem("myartikel_drafts", JSON.stringify(drafts));
+  localStorage.setItem("myartikel_settings", JSON.stringify(settings));
+  localStorage.setItem("myartikel_learning", JSON.stringify(learning));
+}
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
+  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active", b.dataset.go===name));
+  if(name==="home") renderHome();
+  if(name==="library") renderLibrary();
+  if(name==="settings") renderSettings();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function initChoices(){
+  $("homeCategories").innerHTML = Object.entries(CATEGORIES).map(([name,desc])=>`<button class="category-card" data-category="${name}"><b>${name}</b><span>${desc}</span></button>`).join("");
+  $("categoryChips").innerHTML = Object.keys(CATEGORIES).map(name=>`<button class="chip" data-category="${name}">${name}</button>`).join("");
+  $("styleGrid").innerHTML = Object.entries(STYLES).map(([name,desc])=>`<button class="style-card" data-style="${name}"><b>${name}</b><span>${desc}</span></button>`).join("");
+  $("filterCategory").innerHTML = '<option value="">Semua</option>' + Object.keys(CATEGORIES).map(name=>`<option>${name}</option>`).join("");
+  $("defaultCategory").innerHTML = Object.keys(CATEGORIES).map(name=>`<option>${name}</option>`).join("");
+  $("defaultStyle").innerHTML = Object.keys(STYLES).map(name=>`<option>${name}</option>`).join("");
+  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;syncChoices();if(b.closest("#homeCategories"))showView("create");});
+  document.querySelectorAll("[data-style]").forEach(b=>b.onclick=()=>{selectedStyle=b.dataset.style;syncChoices();});
+  syncChoices();
+}
+function syncChoices(){
+  document.querySelectorAll("#categoryChips .chip").forEach(b=>b.classList.toggle("active",b.dataset.category===selectedCategory));
+  document.querySelectorAll(".style-card").forEach(b=>b.classList.toggle("active",b.dataset.style===selectedStyle));
+}
+function collectDraft(){
+  return {
+    id: currentId || uid(),
+    title: $("topic").value.trim() || "Artikel tanpa tajuk",
+    topic: $("topic").value.trim(),
+    notes: $("notes").value.trim(),
+    category: selectedCategory,
+    tags: $("tags").value.trim(),
+    angle: $("angle").value,
+    style: selectedStyle,
+    platform: $("platform").value,
+    length: $("length").value,
+    hook: $("hook").value,
+    audience: $("audience").value.trim(),
+    sources: [...sources],
+    claims: [...claims],
+    article: $("article").value.trim(),
+    status: $("draftStatus").value,
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+}
+function loadDraft(d){
+  currentId = d.id === "contoh" ? null : d.id;
+  $("topic").value=d.topic||d.title||""; $("notes").value=d.notes||""; $("tags").value=d.tags||"";
+  $("angle").value=d.angle||"Fakta pelik"; $("audience").value=d.audience||""; $("platform").value=d.platform||"Threads";
+  $("length").value=d.length||"Sederhana"; $("hook").value=d.hook||"Menarik"; $("article").value=d.article||"";
+  $("draftStatus").value=d.status||"Draft"; selectedCategory=d.category||"Sejarah"; selectedStyle=d.style||"Bercerita";
+  sources=[...(d.sources||[])]; claims=[...(d.claims||[])]; auditText="";
+  syncChoices(); renderSources(); renderClaims(); renderOutput(); showView("create");
+  setStatus(d.id==="contoh" ? "Ini contoh untuk preview. Ganti sumber dan fakta sebelum post." : "Draft dibuka.");
+}
+function newDraft(){
+  currentId=null; sources=[]; claims=[]; auditText="";
+  ["topic","notes","tags","audience","article"].forEach(id=>$(id).value="");
+  selectedCategory=settings.defaultCategory||"Sejarah"; selectedStyle=settings.defaultStyle||"Bercerita";
+  $("platform").value=settings.defaultPlatform||"Threads"; $("length").value=settings.defaultLength||"Sederhana";
+  $("draftStatus").value="Draft"; syncChoices(); renderSources(); renderClaims(); renderOutput(); setStatus("");
+}
+function renderHome(){
+  const counts = ["Draft","Perlu semak","Sedia post","Dah post"].map(s=>drafts.filter(d=>d.status===s).length);
+  $("stats").innerHTML = ["Draft","Perlu semak","Sedia post","Dah post"].map((s,i)=>`<div class="stat"><b>${counts[i]}</b><span>${s}</span></div>`).join("");
+  const recent = drafts.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5);
+  $("recentDrafts").innerHTML = recent.length ? recent.map(draftCard).join("") : `<div class="item"><h3>Belum ada draft</h3><p class="meta">Buat artikel pertama atau tengok contoh.</p></div>`;
+  bindDraftButtons($("recentDrafts"));
+}
+function draftCard(d){
+  return `<article class="item"><h3>${esc(d.title)}</h3><div class="meta">${esc(d.category)} · ${esc(d.style)} · ${esc(d.platform)} · ${esc(d.status)}</div><p>${esc((d.article||d.notes||"").slice(0,150))}</p><div>${(d.tags||"").split(",").filter(Boolean).map(t=>`<span class="pill">${esc(t.trim())}</span>`).join("")}</div><div class="actions"><button class="small" data-open="${d.id}">Buka</button><button class="small" data-delete="${d.id}">Padam</button></div></article>`;
+}
+function bindDraftButtons(root){
+  root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const d=drafts.find(x=>x.id===b.dataset.open)||sample;loadDraft(d);});
+  root.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{drafts=drafts.filter(x=>x.id!==b.dataset.delete);saveAll();renderHome();renderLibrary();});
+}
+function renderLibrary(){
+  const q=$("searchDraft").value.toLowerCase(), cat=$("filterCategory").value, status=$("filterStatus").value;
+  let list=drafts.filter(d=>(!cat||d.category===cat)&&(!status||d.status===status)&&(!q||(d.title+" "+d.tags).toLowerCase().includes(q)));
+  $("libraryList").innerHTML = (list.length?list.map(draftCard).join(""):"") + (!drafts.length?draftCard(sample):"") + (drafts.length&&!list.length?'<div class="item">Tiada draft ikut filter ini.</div>':"");
+  bindDraftButtons($("libraryList"));
+}
+function renderSources(){
+  $("sourceList").innerHTML = sources.length ? sources.map((s,i)=>`<div class="item"><h3>${esc(s.title||"Sumber")}</h3>${s.url?`<p class="meta">${esc(s.url)}</p>`:""}<p>${esc(s.note)}</p><button class="small" data-source-del="${i}">Padam</button></div>`).join("") : '<p class="muted">Belum ada sumber.</p>';
+  document.querySelectorAll("[data-source-del]").forEach(b=>b.onclick=()=>{sources.splice(+b.dataset.sourceDel,1);renderSources();renderOutput();});
+}
+function renderClaims(){
+  $("claimList").innerHTML = claims.length ? claims.map((c,i)=>`<div class="item"><span class="pill">${esc(c.status)}</span><p>${esc(c.text)}</p><button class="small" data-claim-del="${i}">Padam</button></div>`).join("") : '<p class="muted">Belum ada dakwaan utama.</p>';
+  document.querySelectorAll("[data-claim-del]").forEach(b=>b.onclick=()=>{claims.splice(+b.dataset.claimDel,1);renderClaims();renderOutput();});
+}
+function splitThreads(text){
+  const paras=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const posts=[];
+  paras.forEach(p=>{
+    if(p.length<=470){posts.push(p);return;}
+    const sentences=p.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[p]; let cur="";
+    sentences.forEach(s=>{if((cur+" "+s).trim().length>470&&cur){posts.push(cur.trim());cur=s;}else cur+=" "+s;});
+    if(cur.trim())posts.push(cur.trim());
+  });
+  return posts;
+}
+function quality(){
+  const text=$("article").value.trim();
+  const words=text?text.split(/\s+/).length:0;
+  const paras=text.split(/\n\s*\n/).filter(Boolean);
+  const longParas=paras.filter(p=>p.length>460).length;
+  const sentences=text.match(/[^.!?]+[.!?]+/g)||[];
+  const longSentences=sentences.filter(s=>s.trim().split(/\s+/).length>34).length;
+  const avoid=[...BANNED,...(settings.avoidPhrases||"").split("\n").map(x=>x.trim().toLowerCase()).filter(Boolean)];
+  const found=avoid.filter(x=>text.toLowerCase().includes(x));
+  const need=claims.filter(c=>c.status==="Perlu semak").length;
+  const conflict=claims.filter(c=>c.status==="Bercanggah").length;
+  const hook=(paras[0]||"").length;
+  let status="Sedia post", cls="ok";
+  if(!text){status="Belum sedia";cls="bad";}
+  else if(conflict||need||(!sources.length&&claims.length)){status="Perlu semak";cls="warn";}
+  else if(longParas>1||found.length>1){status="Perlu semak";cls="warn";}
+  return {words,longParas,longSentences,found,need,conflict,hook,status,cls};
+}
+function renderOutput(){
+  const text=$("article").value.trim();
+  const q=quality();
+  $("wordCount").textContent=q.words+" perkataan";
+  const posts=splitThreads(text);
+  $("tab-threads").innerHTML = posts.length ? `<div class="row-between"><b>${posts.length} post</b><button class="small" id="copyThreads">Copy semua</button></div>`+posts.map((p,i)=>`<div class="item"><div class="meta">${i+1}/${posts.length} · ${p.length} aksara</div><p>${esc(p).replace(/\n/g,"<br>")}</p><button class="small" data-copy-text="${esc(p)}">Copy</button></div>`).join("") : '<p class="muted">Belum ada artikel.</p>';
+  $("tab-facebook").innerHTML = text ? `<div class="row-between"><b>Versi Facebook</b><button class="small" data-copy-text="${esc(text)}">Copy</button></div><div class="item"><p>${esc(text).replace(/\n/g,"<br>")}</p></div>` : '<p class="muted">Belum ada artikel.</p>';
+  $("tab-facts").innerHTML = `<h3>Sumber</h3>${sources.length?sources.map(s=>`<div class="item"><b>${esc(s.title||"Sumber")}</b><p class="meta">${esc(s.url)}</p><p>${esc(s.note)}</p></div>`).join(""):'<p class="muted">Belum ada sumber.</p>'}<h3>Dakwaan</h3>${claims.length?claims.map(c=>`<div class="item"><span class="pill">${esc(c.status)}</span><p>${esc(c.text)}</p></div>`).join(""):'<p class="muted">Belum ada dakwaan.</p>'}${auditText?`<h3>Audit AI</h3><div class="item"><p>${esc(auditText).replace(/\n/g,"<br>")}</p></div>`:""}`;
+  const topic=$("topic").value.trim()||"topik artikel";
+  const visualMap={"Sejarah":"Foto arkib atau visual timeline yang jelas tahunnya.","Automotif":"Foto kereta sudut tiga suku, interior, dan detail varian.","Gadget":"Foto produk atas meja, skrin hidup, dan perbandingan saiz.","Teknologi":"Diagram mudah atau foto orang guna teknologi itu.","Bisnes":"Graf angka utama atau foto premis dan produk.","Isu Semasa":"Foto lokasi atau dokumen rasmi yang berkaitan."};
+  $("tab-visual").innerHTML=`<div class="item"><h3>Cadangan gambar</h3><p>${visualMap[selectedCategory]}</p></div><div class="item"><h3>Teks overlay</h3><p>${esc(topic)}</p><button class="small" data-copy-text="${esc(topic)}">Copy</button></div><div class="item"><h3>Prompt gambar</h3><p>Editorial photo about ${esc(topic)}, Malaysian context, natural light, clean composition, space for headline text, no watermark.</p></div>`;
+  $("qualityPanel").innerHTML=`<div class="quality-head"><div><h2>Quality Panel</h2><p>Semakan dari draft, sumber, dan dakwaan semasa.</p></div><div class="quality-status ${q.cls}">${q.status}</div></div><div class="checklist">
+    ${checkRow("Sumber",sources.length+" sumber",sources.length>0)}
+    ${checkRow("Dakwaan perlu semak",q.need+" dakwaan",q.need===0)}
+    ${checkRow("Dakwaan bercanggah",q.conflict+" dakwaan",q.conflict===0)}
+    ${checkRow("Hook pembuka",q.hook+" aksara",q.hook>=35&&q.hook<=260)}
+    ${checkRow("Perenggan terlalu panjang",q.longParas+" perenggan",q.longParas===0)}
+    ${checkRow("Ayat terlalu panjang",q.longSentences+" ayat",q.longSentences<=2)}
+    ${checkRow("Frasa klise",q.found.length?q.found.join(", "):"Tiada",q.found.length===0)}
+    ${checkRow("Platform",$("platform").value+" · "+posts.length+" post Threads",true)}
+  </div>`;
+  document.querySelectorAll("[data-copy-text]").forEach(b=>b.onclick=()=>copyText(b.dataset.copyText));
+  const ct=$("copyThreads"); if(ct)ct.onclick=()=>copyText(posts.map((p,i)=>`${i+1}/${posts.length}\n${p}`).join("\n\n"));
+}
+function checkRow(label,value,ok){return `<div class="check-item"><span><b>${label}</b><br><span class="muted">${esc(value)}</span></span><span class="${ok?"ok":"warn"}">${ok?"Lulus":"Semak"}</span></div>`;}
+async function copyText(text){try{await navigator.clipboard.writeText(text);setStatus("Dah copy.");}catch{setStatus("Copy gagal. Highlight teks dan copy manual.");}}
+function setStatus(msg){$("statusMsg").textContent=msg;}
+function bumpLearning(){
+  learning.category[selectedCategory]=(learning.category[selectedCategory]||0)+1;
+  learning.style[selectedStyle]=(learning.style[selectedStyle]||0)+1;
+  const platform=$("platform").value; learning.platform[platform]=(learning.platform[platform]||0)+1;
+  saveAll();
+}
+function buildPrompt(task){
+  const d=collectDraft();
+  const categoryRules=CATEGORIES[d.category];
+  const styleRules=STYLES[d.style];
+  const base=`Topik: ${d.topic}\nKategori: ${d.category}\nChecklist kategori: ${categoryRules}\nTag: ${d.tags}\nAngle: ${d.angle}\nGaya: ${d.style} (${styleRules})\nPlatform: ${d.platform}\nPanjang: ${d.length}\nHook: ${d.hook}\nAudiens: ${d.audiens}\nNota user:\n${d.notes}\n\nSumber manual:\n${d.sources.map((s,i)=>`${i+1}. ${s.title} ${s.url}\n${s.note}`).join("\n")||"Tiada sumber diberi."}\n\nDakwaan utama:\n${d.claims.map(c=>`- [${c.status}] ${c.text}`).join("\n")||"Tiada."}\n\nProfil gaya user:\n${settings.styleProfile||"Tiada."}\nFrasa perlu elak:\n${settings.avoidPhrases||"Tiada."}`;
+  if(task==="factcheck")return `Audit fakta draft ini. Keluarkan dakwaan, status Disokong, Perlu semak, Bercanggah, atau Opinion, dan sebab. Jangan reka sumber baharu.\n\n${base}\n\nDraft:\n${d.article}`;
+  if(task==="polish")return `Cantikkan gaya draft ini ikut gaya ${d.style}. Kekalkan semua nama, nombor, tarikh, dan fakta. Variasikan panjang ayat, guna ayat aktif, buang filler dan frasa klise. Return artikel sahaja.\n\n${base}\n\nDraft:\n${d.article}`;
+  return `Tulis artikel Bahasa Melayu Malaysia yang sedap dibaca untuk ${d.platform}. Hook mesti dibayar oleh isi. Guna fakta hanya dari nota dan sumber diberi. Jika fakta penting tiada sokongan, jangan reka; tulis secara berhati-hati atau tandakan [PERLU SEMAK]. Bezakan fakta dan opinion. Elak clickbait tak disokong dan frasa AI generik. Return artikel induk sahaja, perenggan pendek, sesuai baca atas phone.\n\n${base}`;
+}
+async function callAI(task){
+  const endpoint=AI_ENDPOINT;
+  if(!endpoint||endpoint.includes("YOUR-WORKER"))throw new Error("Enjin AI belum aktif buat masa ni. Kau masih boleh guna contoh, edit draft, dan quality panel.");
+  const mode=settings.aiMode||"default";
+  const apiKey=settings.rememberKey?settings.apiKey:sessionStorage.getItem("myartikel_api_key");
+  const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,provider:settings.provider||"gemini",model:settings.model||"",apiKey:mode==="byok"?apiKey:"",task,message:buildPrompt(task),context:collectDraft(),history:[]})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.ok)throw new Error(data.error||"Enjin AI gagal jawab. Cuba lagi.");
+  return data.text||"";
+}
+
+function localGenerate(){
+  const d=collectDraft();
+  const points=(d.notes||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const sourceNotes=d.sources.map(s=>s.note).filter(Boolean);
+  const body=[...points,...sourceNotes];
+  const intros={
+    "Santai":`Kita selalu dengar pasal ${d.topic||"topik ini"}, tapi bahagian menarik dia selalunya orang terlepas pandang.`,
+    "Tegas":`${d.topic||"Topik ini"} bukan isu kecil. Kalau tengok fakta dia, gambarannya jelas.`,
+    "Matang":`${d.topic||"Topik ini"} nampak biasa pada permukaan, tetapi konteks di belakangnya lebih penting.`,
+    "Bercerita":`Bayangkan masa ${d.topic||"perkara ini"} mula jadi perhatian orang. Dari situ, ceritanya mula berubah.`
+  };
+  const middle=body.length?body.map(p=>p.endsWith(".")||p.endsWith("?")||p.endsWith("!")?p:p+"."):[`[Isi fakta utama tentang ${d.topic||"topik ini"} di sini.]`,`[Tambah contoh, angka, tarikh, atau sumber yang sokong point ini.]`];
+  const outro=d.platform==="Facebook"?"Pada kau, bahagian mana paling menarik?":"Sebab itu topik ini masih relevan untuk dibincangkan.";
+  return [intros[d.style]||intros["Santai"],...middle,outro].join("\n\n");
+}
+function localPolish(text){
+  let out=(text||"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  BANNED.forEach(p=>{out=out.replace(new RegExp(p,"gi"),"");});
+  return out.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).join("\n\n");
+}
+function localFactcheck(){
+  const lines=[];
+  lines.push(`Sumber manual: ${sources.length}`);
+  if(!sources.length)lines.push("Tiada sumber. Dakwaan fakta perlu disemak sebelum post.");
+  claims.forEach(c=>lines.push(`[${c.status}] ${c.text}`));
+  if(!claims.length)lines.push("Belum ada dakwaan utama disenaraikan.");
+  return lines.join("\n");
+}
+
+async function runTask(task){
+  const btn={generate:$("generateBtn"),factcheck:$("factBtn"),polish:$("polishBtn")}[task];
+  btn.disabled=true; setStatus("AI tengah buat kerja...");
+  try{
+    const text=await callAI(task);
+    if(task==="factcheck"){auditText=text;document.querySelector('[data-tab="facts"]').click();}
+    else{$("article").value=text.trim();auditText="";}
+    bumpLearning(); renderOutput(); setStatus("Siap. Semak quality panel sebelum post.");
+  }catch(e){
+    if(task==="factcheck"){auditText=localFactcheck();document.querySelector('[data-tab="facts"]').click();}
+    else if(task==="polish"){$("article").value=localPolish($("article").value);}
+    else{$("article").value=localGenerate();}
+    bumpLearning(); renderOutput(); setStatus("Mode tempatan. Semak fakta sebelum post.");
+  }
+  btn.disabled=false;
+}
+function saveDraft(){
+  const d=collectDraft();
+  const existing=drafts.findIndex(x=>x.id===d.id);
+  if(existing>=0){d.createdAt=drafts[existing].createdAt;drafts[existing]=d;}else drafts.unshift(d);
+  currentId=d.id; saveAll(); renderHome(); renderLibrary(); setStatus("Draft disimpan.");
+}
+function renderSettings(){
+  $("aiMode").value=settings.aiMode||"default"; $("provider").value=settings.provider||"gemini";
+  $("model").value=settings.model||""; $("rememberKey").checked=!!settings.rememberKey;
+  $("apiKey").value=settings.rememberKey?(settings.apiKey||""):(sessionStorage.getItem("myartikel_api_key")||"");
+  $("defaultCategory").value=settings.defaultCategory||"Sejarah"; $("defaultStyle").value=settings.defaultStyle||"Bercerita";
+  $("defaultPlatform").value=settings.defaultPlatform||"Threads"; $("defaultLength").value=settings.defaultLength||"Sederhana";
+  $("styleProfile").value=settings.styleProfile||""; $("avoidPhrases").value=settings.avoidPhrases||"";
+  syncByok();
+  const topStyle=Object.entries(learning.style).sort((a,b)=>b[1]-a[1])[0];
+  const topCat=Object.entries(learning.category).sort((a,b)=>b[1]-a[1])[0];
+  $("learningBox").textContent=(topStyle&&topStyle[1]>=3)?`Cadangan default: kategori ${topCat[0]}, gaya ${topStyle[0]}. Pilihan ini paling kerap kau guna.`:"Learning akan cadang default selepas pilihan sama berulang 3 kali.";
+}
+function syncByok(){
+  const byok=$("aiMode").value==="byok";
+  $("byokFields").classList.toggle("hidden",!byok);
+  $("aiStatus").textContent=byok?`BYOK ${$("provider").value==="gemini"?"Gemini":"OpenAI"}`:(AI_ENDPOINT.includes("ai.example.com")?"Mode tempatan":"AI Default");
+  if(!$("model").value)$("model").placeholder=$("provider").value==="gemini"?"gemini-2.5-flash":"gpt-4o-mini";
+}
+function saveSettings(){
+  settings={aiMode:$("aiMode").value,provider:$("provider").value,model:$("model").value.trim(),rememberKey:$("rememberKey").checked,apiKey:$("rememberKey").checked?$("apiKey").value.trim():"",defaultCategory:$("defaultCategory").value,defaultStyle:$("defaultStyle").value,defaultPlatform:$("defaultPlatform").value,defaultLength:$("defaultLength").value,styleProfile:$("styleProfile").value.trim(),avoidPhrases:$("avoidPhrases").value.trim()};
+  if(!settings.rememberKey)sessionStorage.setItem("myartikel_api_key",$("apiKey").value.trim());
+  saveAll(); renderSettings(); renderOutput(); alert("Settings disimpan.");
+}
+function bind(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showView(b.dataset.go));
+  $("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("myartikel_theme",document.body.classList.contains("dark")?"dark":"light");};
+  if(localStorage.getItem("myartikel_theme")==="dark")document.body.classList.add("dark");
+  $("sampleBtn").onclick=()=>loadDraft(sample);
+  $("newBtn").onclick=newDraft;
+  $("addSourceBtn").onclick=()=>{sources.push({title:$("sourceTitle").value.trim(),url:$("sourceUrl").value.trim(),note:$("sourceNote").value.trim()});["sourceTitle","sourceUrl","sourceNote"].forEach(id=>$(id).value="");renderSources();renderOutput();};
+  $("addClaimBtn").onclick=()=>{const text=$("claimText").value.trim();if(!text)return;claims.push({text,status:$("claimStatus").value});$("claimText").value="";renderClaims();renderOutput();};
+  $("generateBtn").onclick=()=>runTask("generate");
+  $("factBtn").onclick=()=>runTask("factcheck");
+  $("polishBtn").onclick=()=>runTask("polish");
+  $("saveBtn").onclick=saveDraft;
+  $("likeBtn").onclick=()=>{learning.like++;saveAll();setStatus("Output ditanda suka.");};
+  $("dislikeBtn").onclick=()=>{learning.dislike++;saveAll();setStatus("Output ditanda tak suka.");};
+  ["topic","article","platform","draftStatus"].forEach(id=>$(id).addEventListener("input",renderOutput));
+  document.querySelectorAll("#outputTabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#outputTabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab));renderOutput();});
+  document.querySelector('[data-copy="article"]').onclick=()=>copyText($("article").value);
+  ["searchDraft","filterCategory","filterStatus"].forEach(id=>$(id).addEventListener("input",renderLibrary));
+  $("aiMode").onchange=syncByok; $("provider").onchange=syncByok;
+  $("saveSettingsBtn").onclick=saveSettings;
+  $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(drafts,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="myartikel-drafts.json";a.click();};
+  $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());if(Array.isArray(data)){drafts=data;saveAll();renderHome();renderLibrary();alert("Draft diimport.");}};
+  $("resetBtn").onclick=()=>{if(confirm("Padam semua draft dan settings dalam browser ini?")){localStorage.removeItem("myartikel_drafts");localStorage.removeItem("myartikel_settings");localStorage.removeItem("myartikel_learning");location.reload();}};
+}
+initChoices(); bind(); newDraft(); renderHome(); renderLibrary(); renderSettings();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+  </script>
+</body>
+</html>
