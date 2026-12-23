@@ -35,7 +35,7 @@ function cleanModel(provider, model) {
 }
 async function runDefault(env, message) {
   if (!env.AI) throw new Error("Workers AI binding belum diset. Tambah binding bernama AI.");
-  const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+  const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: message }
@@ -90,7 +90,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.0", aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.1", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname !== "/ai" || request.method !== "POST") {
@@ -120,7 +120,7 @@ export default {
         text = provider === "openai" ? await runOpenAI(apiKey, model, message) : await runGemini(apiKey, model, message);
       }
       if (!text.trim()) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
-      return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? "@cf/meta/llama-3.1-8b-instruct" : model }, 200, origin);
+      return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? "@cf/meta/llama-3.1-8b-instruct-fast" : model }, 200, origin);
     } catch (error) {
       return json({ ok:false, error:error.message || "Enjin AI gagal." }, 500, origin);
     }
