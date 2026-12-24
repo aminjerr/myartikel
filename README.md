@@ -35,4 +35,7 @@ WRITING_RULES.md
 - Jangan letak API key provider dalam `wrangler.toml`, GitHub, atau frontend. Tambah sebagai Cloudflare Secret jenis Secret, environment Production.
 - Model dan API key disimpan berasingan ikut provider.
 
-- v1.0.21: pilihan Enjin AI auto-save sebaik sahaja Mod AI/provider/model/kod akses ditukar. Status Agen Idea tunjuk mod dan provider yang sedang digunakan; fallback RSS sebut provider yang gagal.
+- v1.0.22: pilihan Enjin AI auto-save sebaik sahaja Mod AI/provider/model/kod akses ditukar. Status Agen Idea tunjuk mod dan provider yang sedang digunakan; fallback RSS sebut provider yang gagal.
+
+- v1.0.22: nama model generik seperti `gemini` auto-tukar kepada model default provider (`gemini-2.5-flash`). Status Tetapan papar model yang akan digunakan.
+- v1.0.23: Tetapan ada dropdown Model untuk Gemini, DeepSeek dan EcoRouter, dengan pilihan Model custom. Default kuat: Gemini `gemini-3.8-flash`, DeepSeek `deepseek-v4-pro`, EcoRouter `deepseek-v4-pro`. Model low dilabel jelas: Gemini Flash-Lite, DeepSeek `deepseek-flash`, EcoRouter `auto`. Model lama Gemini 2.5 dan DeepSeek legacy auto-migrate kepada model semasa.

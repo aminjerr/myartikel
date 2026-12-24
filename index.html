@@ -589,7 +589,7 @@ input::placeholder,textarea::placeholder{font-weight:400}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.21</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.23</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -692,9 +692,11 @@ input::placeholder,textarea::placeholder{font-weight:400}
             <p class="muted">Jimat kuota guna model ringan untuk Idea, Kad Fakta, semak fakta, cantikkan dan artikel Pendek/Sederhana. Artikel Panjang masih guna model 70B untuk draft. Kuota AI asal ialah 10,000 neurons sehari dan dikongsi semua Worker dalam akaun Cloudflare sama.</p>
           </div>
           <div id="byokFields" class="stack hidden">
-            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini AI (kuota percuma)</option><option value="meta">Meta AI (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="ecorouter">EcoRouter (model auto)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (murah)</option><option value="openai">OpenAI</option></select></label>
+            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini AI (kuota percuma)</option><option value="meta">Meta AI (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="ecorouter">EcoRouter (pilih model)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (V4 Pro)</option><option value="openai">OpenAI</option></select></label>
             <p class="muted" id="providerHint"></p>
-            <label>Model<input id="model" placeholder="gemini-2.5-flash" autocomplete="off"></label>
+            <label>Model<select id="modelSelect"></select></label>
+            <label id="customModelField" class="hidden">Model custom<input id="model" placeholder="gemini-3.8-flash" autocomplete="off"></label>
+            <p class="muted" id="modelHint"></p>
             <label id="apiKeyField">API key<input id="apiKey" type="password" autocomplete="off" placeholder="Tampal API key sendiri"></label>
             <label class="check" id="rememberKeyField"><input type="checkbox" id="rememberKey"><span>Simpan API key dalam browser</span></label>
             <p class="security-note hidden" id="serverKeyNote"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 5.8v5.4c0 4.6 2.9 7.8 7 9.8 4.1-2 7-5.2 7-9.8V5.8L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span id="serverKeyNoteText">API key dibaca dari Cloudflare Secret.</span></p>
@@ -871,7 +873,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.21";
+const APP_VERSION = "1.0.23";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -924,13 +926,44 @@ let ideas=loadStoredIdeas();
 let ideaRunning=false;
 let customIdea=null;
 const PROVIDERS = {
-  gemini:{label:"Gemini AI",model:"gemini-2.5-flash",secretName:"GEMINI_API_KEY",hint:"Kuota percuma ikut akaun Google. Kalau model kosong, guna gemini-2.5-flash."},
+  gemini:{label:"Gemini AI",model:"gemini-3.8-flash",secretName:"GEMINI_API_KEY",hint:"Kuota percuma ikut akaun Google. Pilih model kuat di bawah; Flash-Lite ialah model low."},
   meta:{label:"Meta AI",model:"muse-ember-1.1",secretName:"META_API_KEY",hint:"Berbayar ikut token, anggaran 0.23 sen satu artikel. Kalau model kosong, guna muse-ember-1.1."},
   groq:{label:"Groq",model:"openai/gpt-oss-120b",secretName:"GROQ_API_KEY",hint:"Ada pelan percuma dengan had request dan token sehari. Kalau model kosong, guna openai/gpt-oss-120b."},
-  ecorouter:{label:"EcoRouter",model:"auto",secretName:"ECOROUTER_API_KEY",hint:"Kalau model kosong, guna auto. EcoRouter pilih model yang tersedia ikut baki dan routing akaun kau."},
+  ecorouter:{label:"EcoRouter",model:"deepseek-v4-pro",secretName:"ECOROUTER_API_KEY",hint:"Pilih model EcoRouter di bawah. deepseek-v4-pro disyorkan; auto ialah routing low dan lebih mudah gagal."},
   openrouter:{label:"OpenRouter",model:"openrouter/free",secretName:"OPENROUTER_API_KEY",hint:"Kalau model kosong, guna openrouter/free. Model percuma boleh bertukar dan had harian dia rendah."},
-  deepseek:{label:"DeepSeek",model:"deepseek-flash",secretName:"DEEPSEEK_API_KEY",hint:"Berbayar tetapi murah. Kalau model kosong, guna deepseek-flash."},
+  deepseek:{label:"DeepSeek",model:"deepseek-v4-pro",secretName:"DEEPSEEK_API_KEY",hint:"Berbayar tetapi murah. V4 Pro disyorkan untuk artikel; deepseek-flash ialah model low yang lebih laju dan jimat."},
   openai:{label:"OpenAI",model:"gpt-4o-mini",secretName:"OPENAI_API_KEY",hint:"Berbayar ikut token. Kalau model kosong, guna gpt-4o-mini."}
+};
+const MODEL_OPTIONS = {
+  gemini:[
+    {value:"gemini-3.8-flash",label:"Gemini 3.8 Flash · kuat (disyorkan)",hint:"Model Flash paling cerdas. Pilihan paling selamat untuk artikel dan arahan panjang."},
+    {value:"gemini-3.6-flash",label:"Gemini 3.6 Flash · seimbang",hint:"Masih kuat, lebih jimat daripada 3.8 Flash."},
+    {value:"gemini-3.1-pro-preview",label:"Gemini 3.1 Pro Preview · kualiti tinggi",hint:"Reasoning kuat, tetapi mungkin tiada kuota percuma dan lebih mahal."},
+    {value:"gemini-3.5-flash-lite",label:"Gemini 3.5 Flash-Lite · low / jimat",hint:"Paling laju dan jimat, tetapi paling mudah gagal ikut arahan artikel panjang."}
+  ],
+  meta:[
+    {value:"muse-ember-1.1",label:"Muse Ember 1.1 · disyorkan",hint:"Model Meta AI yang digunakan MyArtikel."}
+  ],
+  groq:[
+    {value:"openai/gpt-oss-120b",label:"GPT-OSS 120B · kuat (disyorkan)",hint:"Model besar Groq untuk artikel."}
+  ],
+  ecorouter:[
+    {value:"deepseek-v4-pro",label:"deepseek-v4-pro · kuat (disyorkan) · 1.15x",hint:"Model A Text dalam katalog EcoRouter. Pilihan paling selamat untuk artikel."},
+    {value:"deepseek-v4-flash",label:"deepseek-v4-flash · laju · 2x",hint:"Model A Text, lebih laju tetapi guna kuota 2x."},
+    {value:"deepseek-v4-flash-0731",label:"deepseek-v4-flash-0731 · laju · 2x",hint:"Versi Flash 0731 dalam katalog EcoRouter."},
+    {value:"deepseek-v4-mod",label:"deepseek-v4-mod · 3x",hint:"Model A Text dalam katalog EcoRouter, guna kuota 3x."},
+    {value:"auto",label:"auto · low / routing murah · 1x",hint:"EcoRouter pilih routing murah. Ini yang paling mudah gagal; elakkan untuk artikel panjang."}
+  ],
+  openrouter:[
+    {value:"openrouter/free",label:"OpenRouter Free · model percuma",hint:"Model percuma boleh bertukar dan had harian dia rendah."}
+  ],
+  deepseek:[
+    {value:"deepseek-v4-pro",label:"DeepSeek V4 Pro · kuat (disyorkan)",hint:"Model flagship DeepSeek. Paling selamat untuk ikut arahan dan tulis artikel panjang."},
+    {value:"deepseek-flash",label:"deepseek-flash · low / laju / jimat",hint:"Lebih murah dan laju, tetapi lebih mudah gagal berbanding V4 Pro."}
+  ],
+  openai:[
+    {value:"gpt-4o-mini",label:"GPT-4o mini · jimat",hint:"Model OpenAI yang digunakan MyArtikel."}
+  ]
 };
 let lastAiUsage=null;
 let aiSettingsRendered=false;
@@ -1005,7 +1038,7 @@ async function checkWorkerHealth(){
     const configuredProviders=Array.isArray(data.serverProviders)?data.serverProviders:[];
     const configured=configuredProviders.map(provider=>data.providerLabels?.[provider]||PROVIDERS[provider]?.label||provider);
     const selection=currentAiSelection();
-    const selectedNote=selection.mode==="server"?(data.authorized?(configuredProviders.includes(selection.provider)?PROVIDERS[selection.provider].label+" dipilih dan secret ada":PROVIDERS[selection.provider].label+" dipilih tetapi secret "+PROVIDERS[selection.provider].secretName+" belum dikesan"):PROVIDERS[selection.provider].label+" dipilih"):selection.mode==="byok"?"BYOK "+PROVIDERS[selection.provider].label+" dipilih":"AI asal dipilih";
+    const selectedNote=selection.mode==="server"?(data.authorized?(configuredProviders.includes(selection.provider)?PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih dan secret ada":PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih tetapi secret "+PROVIDERS[selection.provider].secretName+" belum dikesan"):PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih"):selection.mode==="byok"?"BYOK "+PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih":"AI asal dipilih";
     const serverNote=data.authorized?(configured.length?"API Cloudflare: "+configured.join(", "):"API Cloudflare: belum ada provider secret"):"API Cloudflare disembunyikan sehingga kod akses sah";
     status.textContent="Frontend v"+APP_VERSION+" · Worker v"+workerVersion+" · "+versionNote+" · "+accessNote+" · "+selectedNote+" · "+serverNote+".";
   }catch(error){
@@ -1016,14 +1049,67 @@ async function checkWorkerHealth(){
 }
 let currentProvider = PROVIDERS[settings.provider] ? settings.provider : "gemini";
 function sessionKeys(){ try{return JSON.parse(sessionStorage.getItem("myartikel_api_keys")||"{}");}catch(e){return {};} }
-function providerModel(provider){ return settings.providerModels?.[provider] || (settings.provider===provider ? settings.model||"" : ""); }
+function normalizeProviderModel(provider,model){
+  const cleanProvider=PROVIDERS[provider]?provider:"gemini";
+  let value=String(model||"").trim();
+  if(cleanProvider==="gemini")value=value.replace(/^models\//i,"");
+  if(cleanProvider==="ecorouter")value=value.replace(/^ecorouter\//i,"");
+  const genericModels={
+    gemini:["gemini","gemini ai","google gemini","google","default","auto","flash"],
+    meta:["meta","meta ai","ember","default","auto"],
+    groq:["groq","default","auto"],
+    ecorouter:["ecorouter","eco router","default"],
+    openrouter:["openrouter","default"],
+    deepseek:["deepseek","default","auto"],
+    openai:["openai","chatgpt","default","auto"]
+  };
+  if(!value||genericModels[cleanProvider].includes(value.toLowerCase()))return PROVIDERS[cleanProvider].model;
+  const legacyModels={
+    gemini:{"gemini-2.5-flash":"gemini-3.8-flash","gemini-2.5-pro":"gemini-3.8-flash","gemini-2.5-flash-lite":"gemini-3.5-flash-lite","gemini-3.5-flash":"gemini-3.6-flash","gemini-3.7-flash":"gemini-3.8-flash"},
+    deepseek:{"deepseek-v4-flash":"deepseek-flash","deepseek-chat":"deepseek-flash","deepseek-reasoner":"deepseek-v4-pro"}
+  };
+  const legacyModel=legacyModels[cleanProvider]?.[value.toLowerCase()];
+  if(legacyModel)return legacyModel;
+  if(cleanProvider==="gemini"&&/^\d/.test(value))return "gemini-"+value;
+  return value;
+}
+function modelOptions(provider){ return MODEL_OPTIONS[provider]||[]; }
+function selectedModelValue(){
+  const select=$("modelSelect");
+  if(select&&select.value&&select.value!=="__custom")return select.value;
+  return $("model")?.value.trim()||"";
+}
+function syncModelField(){
+  const select=$("modelSelect");
+  if(!select)return;
+  const custom=select.value==="__custom";
+  $("customModelField").classList.toggle("hidden",!custom);
+  if(!custom&&select.value)$("model").value=select.value;
+  const option=modelOptions(currentProvider).find(item=>item.value===select.value);
+  $("modelHint").textContent=custom?"Isi nama model penuh. Kalau nama salah, AI akan gagal.":(option?.hint||"");
+}
+function renderModelOptions(provider,selected){
+  const select=$("modelSelect");
+  if(!select)return;
+  const options=modelOptions(provider);
+  const normalized=normalizeProviderModel(provider,selected);
+  select.innerHTML=options.map(option=>`<option value="${option.value}">${option.label}</option>`).join("")+`<option value="__custom">Model custom…</option>`;
+  select.value=options.some(option=>option.value===normalized)?normalized:"__custom";
+  $("model").value=normalized;
+  syncModelField();
+}
+function changeModel(){ syncModelField(); syncByok(); autoSaveAiSettings(); }
+function providerModel(provider){
+  const stored=settings.providerModels?.[provider] || (settings.provider===provider ? settings.model||"" : "");
+  return stored?normalizeProviderModel(provider,stored):"";
+}
 function defaultAiProfile(){ return settings.defaultAiProfile==="kualiti"?"kualiti":"jimat"; }
 function currentAiSelection(){
   const domMode=aiSettingsRendered?$("aiMode")?.value:"";
   const mode=["server","byok"].includes(domMode)?domMode:(domMode==="default"?"default":(["server","byok"].includes(settings.aiMode)?settings.aiMode:"default"));
   const domProvider=aiSettingsRendered?$("provider")?.value:"";
   const provider=PROVIDERS[domProvider]?domProvider:(PROVIDERS[settings.provider]?settings.provider:"gemini");
-  const model=aiSettingsRendered&&provider===currentProvider?$("model").value.trim():providerModel(provider);
+  const model=normalizeProviderModel(provider,aiSettingsRendered&&provider===currentProvider?selectedModelValue():providerModel(provider));
   const storedKey=settings.rememberKey?(settings.providerKeys?.[provider]||""):(sessionKeys()[provider]||"");
   const apiKey=aiSettingsRendered&&provider===currentProvider?$("apiKey").value.trim():storedKey;
   const profile=aiSettingsRendered?($("defaultAiProfile")?.value==="kualiti"?"kualiti":"jimat"):defaultAiProfile();
@@ -1037,6 +1123,7 @@ function aiSelectionLabel(selection=currentAiSelection()){
 function friendlyAiErrorMessage(message){
   const text=String(message||"").trim();
   if(/4006|daily free allocation|used up.*neurons/i.test(text))return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna API Cloudflare atau BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
+  if(/is not found for API version|not supported for generateContent|model.*not found/i.test(text))return "Nama model AI dalam Tetapan tidak sah. Pilih model kuat dalam dropdown Model, atau isi nama model penuh seperti gemini-3.8-flash. Draft kau tidak hilang.";
   return text||"Enjin AI gagal jawab. Cuba lagi.";
 }
 function providerKey(provider){
@@ -1044,7 +1131,7 @@ function providerKey(provider){
   return sessionKeys()[provider] || "";
 }
 function stashProviderInputs(){
-  settings.providerModels={...(settings.providerModels||{}),[currentProvider]:$("model").value.trim()};
+  settings.providerModels={...(settings.providerModels||{}),[currentProvider]:normalizeProviderModel(currentProvider,selectedModelValue())};
   if($("rememberKey").checked){
     settings.providerKeys={...(settings.providerKeys||{}),[currentProvider]:$("apiKey").value.trim()};
   }else{
@@ -1055,7 +1142,7 @@ function stashProviderInputs(){
 }
 function loadProviderInputs(provider){
   currentProvider=PROVIDERS[provider]?provider:"gemini";
-  $("model").value=providerModel(currentProvider);
+  renderModelOptions(currentProvider,providerModel(currentProvider)||PROVIDERS[currentProvider].model);
   $("model").placeholder=PROVIDERS[currentProvider].model;
   $("apiKey").value=providerKey(currentProvider);
   $("providerHint").textContent=PROVIDERS[currentProvider].hint;
@@ -2516,7 +2603,9 @@ function syncByok(){
   $("serverKeyNote").classList.toggle("hidden",mode!=="server");
   const provider=PROVIDERS[$("provider").value]?$("provider").value:"gemini";
   $("serverKeyNoteText").textContent="API key "+PROVIDERS[provider].label+" dibaca dari Cloudflare Secret "+PROVIDERS[provider].secretName+". Phone ini hanya simpan kod akses MyArtikel.";
-  $("aiStatus").textContent=mode==="server"?`API Cloudflare · ${PROVIDERS[provider].label}`:mode==="byok"?`BYOK ${PROVIDERS[provider].label}`:(isAiEndpointPlaceholder()?"Mode tempatan":`AI asal · ${$("defaultAiProfile").value==="kualiti"?"Kualiti 70B":"Jimat kuota"}`);
+  if(provider===currentProvider)syncModelField();
+  const selectedModel=normalizeProviderModel(provider,provider===currentProvider?selectedModelValue():providerModel(provider));
+  $("aiStatus").textContent=mode==="server"?`API Cloudflare · ${PROVIDERS[provider].label} · ${selectedModel}`:mode==="byok"?`BYOK ${PROVIDERS[provider].label} · ${selectedModel}`:(isAiEndpointPlaceholder()?"Mode tempatan":`AI asal · ${$("defaultAiProfile").value==="kualiti"?"Kualiti 70B":"Jimat kuota"}`);
   $("model").placeholder=PROVIDERS[provider].model;
   $("providerHint").textContent=mode==="server"?`Secret: ${PROVIDERS[provider].secretName}. ${PROVIDERS[provider].hint}`:PROVIDERS[provider].hint;
 }
@@ -2622,7 +2711,9 @@ function bind(){
   $("aiMode").onchange=()=>{syncByok();autoSaveAiSettings();checkWorkerHealth();};
   $("defaultAiProfile").onchange=()=>{syncByok();autoSaveAiSettings();};
   $("provider").onchange=changeProvider;
-  $("model").addEventListener("input",()=>autoSaveAiSettingsSoon());
+  $("modelSelect").onchange=changeModel;
+  $("model").addEventListener("input",()=>{syncByok();autoSaveAiSettingsSoon();});
+  $("model").addEventListener("change",()=>{renderModelOptions(currentProvider,$("model").value);syncByok();autoSaveAiSettings();});
   $("apiKey").addEventListener("input",()=>autoSaveAiSettingsSoon());
   $("accessToken").addEventListener("input",()=>autoSaveAiSettingsSoon(true));
   $("rememberKey").onchange=autoSaveAiSettings;

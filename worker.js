@@ -81,7 +81,7 @@ function isWorkersAiQuotaError(error) {
   return message.includes("4006") || message.includes("daily free allocation") || (message.includes("neurons") && message.includes("used up"));
 }
 function workersAiQuotaMessage() {
-  return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna API Cloudflare atau BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
+  return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
 }
 function friendlyAiError(error) {
   return isWorkersAiQuotaError(error) ? workersAiQuotaMessage() : (error?.message || "Enjin AI gagal.");
@@ -297,21 +297,52 @@ function checkDefaultRateLimit(request, origin) {
   return true;
 }
 const PROVIDER_CONFIG = {
-  gemini: { label: "Gemini AI", model: "gemini-2.5-flash", secretName: "GEMINI_API_KEY" },
+  gemini: { label: "Gemini AI", model: "gemini-3.8-flash", secretName: "GEMINI_API_KEY" },
   meta: { label: "Meta AI", model: "muse-ember-1.1", secretName: "META_API_KEY", url: "https://api.meta.ai/v1/chat/completions" },
   groq: { label: "Groq", model: "openai/gpt-oss-120b", secretName: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions" },
-  ecorouter: { label: "EcoRouter", model: "auto", secretName: "ECOROUTER_API_KEY", url: "https://api.ecorouter.top/v1/chat/completions" },
+  ecorouter: { label: "EcoRouter", model: "deepseek-v4-pro", secretName: "ECOROUTER_API_KEY", url: "https://api.ecorouter.top/v1/chat/completions" },
   openrouter: { label: "OpenRouter", model: "openrouter/free", secretName: "OPENROUTER_API_KEY", url: "https://openrouter.ai/api/v1/chat/completions" },
-  deepseek: { label: "DeepSeek", model: "deepseek-flash", secretName: "DEEPSEEK_API_KEY", url: "https://api.deepseek.com/chat/completions" },
+  deepseek: { label: "DeepSeek", model: "deepseek-v4-pro", secretName: "DEEPSEEK_API_KEY", url: "https://api.deepseek.com/chat/completions" },
   openai: { label: "OpenAI", model: "gpt-4o-mini", secretName: "OPENAI_API_KEY", url: "https://api.openai.com/v1/chat/completions" }
 };
 function cleanProvider(provider) {
   return PROVIDER_CONFIG[provider] ? provider : "gemini";
 }
 function cleanModel(provider, model) {
-  const value = String(model || "").trim().slice(0, 200);
-  if (value) return value;
-  return PROVIDER_CONFIG[cleanProvider(provider)].model;
+  const clean = cleanProvider(provider);
+  let value = String(model || "").trim().slice(0, 200);
+  if (clean === "gemini") value = value.replace(/^models\//i, "");
+  if (clean === "ecorouter") value = value.replace(/^ecorouter\//i, "");
+  const genericModels = {
+    gemini: ["gemini", "gemini ai", "google gemini", "google", "default", "auto", "flash"],
+    meta: ["meta", "meta ai", "ember", "default", "auto"],
+    groq: ["groq", "default", "auto"],
+    ecorouter: ["ecorouter", "eco router", "default"],
+    openrouter: ["openrouter", "default"],
+    deepseek: ["deepseek", "default", "auto"],
+    openai: ["openai", "chatgpt", "default", "auto"]
+  };
+  if (!value || genericModels[clean].includes(value.toLowerCase())) {
+    return PROVIDER_CONFIG[clean].model;
+  }
+  const legacyModels = {
+    gemini: {
+      "gemini-2.5-flash": "gemini-3.8-flash",
+      "gemini-2.5-pro": "gemini-3.8-flash",
+      "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+      "gemini-3.5-flash": "gemini-3.6-flash",
+      "gemini-3.7-flash": "gemini-3.8-flash"
+    },
+    deepseek: {
+      "deepseek-v4-flash": "deepseek-flash",
+      "deepseek-chat": "deepseek-flash",
+      "deepseek-reasoner": "deepseek-v4-pro"
+    }
+  };
+  const legacyModel = legacyModels[clean]?.[value.toLowerCase()];
+  if (legacyModel) return legacyModel;
+  if (clean === "gemini" && /^\d/.test(value)) return `gemini-${value}`;
+  return value;
 }
 function providerLabel(provider) {
   if (provider === "workers-ai") return "Cloudflare Workers AI";
@@ -493,13 +524,15 @@ async function runDefault(env, message, task = "generate", options = {}) {
 }
 async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const generationConfig = { maxOutputTokens: 4096 };
+  if (!/^(gemini-(3|4)|gemini-helium)/i.test(model)) generationConfig.temperature = temperature;
   const { res, data } = await fetchJsonWithTimeout(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: message }] }],
-      generationConfig: { temperature, maxOutputTokens: 2200 }
+      generationConfig
     })
   });
   if (!res.ok) throw new Error(data.error?.message || "Gemini gagal jawab.");
@@ -1043,7 +1076,7 @@ export default {
 
     if (url.pathname === "/" || url.pathname === "/health") {
       const authorized = hasValidAccessToken(request, env);
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.21", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), providerLabels:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.label])), serverSecretNames:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.secretName])), accessProtected:accessTokenConfigured(env), authorized, serverProviders:authorized ? configuredServerProviders(env) : [], model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.23", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), providerLabels:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.label])), serverSecretNames:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.secretName])), accessProtected:accessTokenConfigured(env), authorized, serverProviders:authorized ? configuredServerProviders(env) : [], model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname === "/ideas") {
