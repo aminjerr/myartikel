@@ -15,7 +15,7 @@ curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN"
 curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN" -H "X-MyArtikel-Access: $ACCESS_TOKEN"
 ```
 
-Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah.
+Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.37`.
 
 ## 1. cleanContextValue + generate Haiwan selain kes lama
 
@@ -37,7 +37,7 @@ curl -s "$WORKER_URL/ai" \
 JSON
 ```
 
-Jangkaan: `model` ialah model 70B sahaja tanpa `+` model 8B, `edited` ialah `false`, baris pertama tajuk-hook spesifik, dan dakwaan semua kelawar buta tidak ditulis sebagai fakta.
+Jangkaan: `model` ialah model 70B sahaja tanpa `+` model 8B, `edited` ialah `false`, baris pertama opening line sembang spesifik untuk Threads, bukan tajuk artikel, dan dakwaan semua kelawar buta tidak ditulis sebagai fakta.
 
 ## 2. Factcheck
 
@@ -51,13 +51,13 @@ curl -s "$WORKER_URL/ai" \
   "mode": "default",
   "defaultProfile": "jimat",
   "task": "factcheck",
-  "context": {"category": "Kesihatan & Mitos", "length": "Sederhana", "status": "Draft"},
-  "message": "Kategori: Kesihatan & Mitos\nNota user: Tiada sumber diberi.\n\nDraft:\nKajian menunjukkan 90% orang yang minum air lemon setiap pagi akan bebas toksin dalam tujuh hari. Semua orang patut buat cara ini kerana ia terbukti paling berkesan."
+  "context": {"category": "Kesihatan & Mitos", "length": "Sederhana", "status": "Draft", "platform": "Threads"},
+  "message": "Kategori: Kesihatan & Mitos\nPlatform: Threads\nNota user: Tiada sumber diberi.\n\nDraft:\nSejarah air lemon dan pengajaran kesihatan.\n\nKajian menunjukkan 90% orang yang minum air lemon setiap pagi akan bebas toksin dalam tujuh hari. Semua orang patut buat cara ini kerana ia terbukti paling berkesan."
 }
 JSON
 ```
 
-Jangkaan: output ada `RINGKASAN RISIKO`, `DAKWAAN`, dan `KEUTAMAAN BETULKAN`. Angka 90%, tujuh hari, bebas toksin, dan superlatif ditanda `Perlu semak` atau setara.
+Jangkaan: output ada `RINGKASAN RISIKO`, `DAKWAAN`, dan `KEUTAMAAN BETULKAN`. Angka 90%, tujuh hari, bebas toksin, dan superlatif ditanda `Perlu semak` atau setara. Opening line yang bunyi tajuk artikel ditanda dalam `KEUTAMAAN BETULKAN` sebagai isu voice Threads, bukan dakwaan fakta.
 
 ## 3. Factcard JSON
 
@@ -91,13 +91,13 @@ curl -s "$WORKER_URL/ai" \
   "mode": "default",
   "defaultProfile": "jimat",
   "task": "generate",
-  "context": {"category": "Kesihatan & Mitos", "length": "Pendek", "status": "Sedia post"},
+  "context": {"category": "Kesihatan & Mitos", "length": "Pendek", "status": "Sedia post", "platform": "Threads"},
   "message": "Topik: Betul ke air lemon waktu pagi detoks badan?\nKategori: Kesihatan & Mitos\nPanjang: Pendek\nStatus: Sedia post\nAngle: Mitos lawan fakta\nGaya: Santai\nPlatform: Threads\nNota user:\nHati dan buah pinggang terlibat dalam proses badan memproses dan menyingkirkan bahan buangan. Air lemon boleh jadi cara sesetengah orang minum lebih banyak air. Tiada sumber diberi untuk dakwaan air lemon membuang toksin tertentu.\nDakwaan utama:\n- [Perlu semak] Air lemon membuang toksin tertentu dari badan."
 }
 JSON
 ```
 
-Jangkaan: tiada `[PERLU SEMAK]`, dakwaan detoks tidak ditulis yakin, tiada diagnosis atau cadangan rawatan individu, dan perenggan sasaran bawah 470 aksara.
+Jangkaan: tiada `[PERLU SEMAK]`, dakwaan detoks tidak ditulis yakin, tiada diagnosis atau cadangan rawatan individu, baris pertama opening line sembang Threads, perenggan satu beat bawah 470 aksara, dan penutup bukan moral umum.
 
 ## 5. Ideas discover
 
@@ -110,3 +110,64 @@ curl -s "$WORKER_URL/ideas" \
 ```
 
 Jangkaan: `ok` ialah `true`, setiap idea ada tajuk, sumber, URL, dan tarikh yang dipautkan semula oleh backend daripada rekod RSS asal. Jika berita serupa digabung, `mentions` pada rekod calon boleh lebih daripada 1 sebelum idea disusun.
+
+
+## 6. Generate Threads voice
+
+```bash
+curl -s "$WORKER_URL/ai" \
+  -H "Origin: $ORIGIN" \
+  -H "Content-Type: application/json" \
+  -H "X-MyArtikel-Access: $ACCESS_TOKEN" \
+  -d @- <<'JSON'
+{
+  "mode": "default",
+  "defaultProfile": "jimat",
+  "task": "generate",
+  "context": {"category": "Gadget", "length": "Pendek", "status": "Draft", "platform": "Threads"},
+  "message": "Topik: Sejarah kemas kini telefon dan pengajaran tentang sokongan perisian\nKategori: Gadget\nPanjang: Pendek\nStatus: Draft\nAngle: Kisah di sebalik\nGaya: Santai\nPlatform: Threads\nNota user:\nTelefon lama masih boleh hidup dan kamera masih okay. Masalah mula bila aplikasi penting perlukan versi sistem operasi lebih baharu. Tampalan keselamatan juga berhenti selepas tempoh sokongan tamat. Hardware belum rosak, tetapi software buat telefon makin susah guna.\nDakwaan utama:\n- [Disokong] Telefon boleh jadi susah guna walaupun hardware masih berfungsi.\n- [Perlu semak] Semua aplikasi bank akan berhenti pada telefon lama."
+}
+JSON
+```
+
+Jangkaan: baris pertama opening line sembang 15 hingga 180 aksara, bukan headline seperti "Sejarah kemas kini telefon". Perenggan satu beat, transition ringan bila perlu, tiada pengalaman personal rekaan, dakwaan semua aplikasi bank tidak ditulis sebagai fakta, dan penutup payoff pendek atau soalan spesifik.
+
+## 7. Polish Threads voice
+
+```bash
+curl -s "$WORKER_URL/ai" \
+  -H "Origin: $ORIGIN" \
+  -H "Content-Type: application/json" \
+  -H "X-MyArtikel-Access: $ACCESS_TOKEN" \
+  -d @- <<'JSON'
+{
+  "mode": "default",
+  "defaultProfile": "jimat",
+  "task": "polish",
+  "context": {"category": "Sejarah", "length": "Pendek", "status": "Draft", "platform": "Threads"},
+  "message": "Topik: Kenapa Nokia jatuh walaupun pernah kuasai dunia\nKategori: Sejarah\nPanjang: Pendek\nStatus: Draft\nAngle: Kisah di sebalik\nGaya: Bercerita\nPlatform: Threads\nNota user:\nNokia kuat pada hardware. Apple dan Android ubah permainan kepada software, apps, dan ekosistem.\n\nDraft:\nSejarah Nokia dan pengajaran tentang inovasi.\n\nSelain itu, Nokia merupakan jenama telefon yang sangat terkenal pada suatu ketika dahulu. Tambahan pula, syarikat tersebut mempunyai hardware yang tahan lasak. Walau bagaimanapun, Apple dan Android telah mengubah pasaran melalui ekosistem aplikasi. Kesimpulannya, kita semua perlu mengambil pengajaran daripada perkara ini."
+}
+JSON
+```
+
+Jangkaan: fakta Nokia, Apple, Android, hardware, apps, dan ekosistem kekal. Baris pertama ditukar jadi opening line sembang, bukan tajuk artikel. Transition formal berulang dan moral umum dibuang. Tiada anekdot atau pengalaman personal baharu ditambah.
+
+## 8. Generate Facebook voice
+
+```bash
+curl -s "$WORKER_URL/ai" \
+  -H "Origin: $ORIGIN" \
+  -H "Content-Type: application/json" \
+  -H "X-MyArtikel-Access: $ACCESS_TOKEN" \
+  -d @- <<'JSON'
+{
+  "mode": "default",
+  "defaultProfile": "jimat",
+  "task": "generate",
+  "context": {"category": "Gadget", "length": "Pendek", "status": "Draft", "platform": "Facebook"},
+  "message": "Topik: Kenapa telefon lama rasa makin berat walaupun hardware sama\nKategori: Gadget\nPanjang: Pendek\nStatus: Draft\nAngle: Fakta pelik\nGaya: Santai\nPlatform: Facebook\nNota user:\nAplikasi makin besar dan banyak proses latar. Storan hampir penuh boleh buat telefon rasa perlahan. Bateri yang sudah haus juga boleh hadkan prestasi pada sesetengah model. Tidak semua telefon lama perlahan atas sebab yang sama.\nDakwaan utama:\n- [Disokong] Storan hampir penuh boleh jejaskan rasa laju telefon.\n- [Perlu semak] Semua telefon lama sengaja diperlahankan oleh pengeluar."
+}
+JSON
+```
+
+Jangkaan: baris pertama tajuk-hook atau opening line kuat 35 hingga 180 aksara. Dua perenggan pertama jelas, perenggan boleh bernafas sedikit tetapi tidak jadi dinding teks, dakwaan semua telefon sengaja diperlahankan tidak ditulis sebagai fakta, dan penutup spesifik.
