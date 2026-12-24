@@ -773,7 +773,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Salin</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.40</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.42</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -794,7 +794,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
       <div class="page-head">
         <p class="eyebrow">Idea Agent</p>
         <h1>Cari isu yang tengah panas.</h1>
-        <p>Berita Malaysia terkini daripada suapan RSS awam. AI bantu pilih dan kupas, tetapi sumber asal tetap wajib disemak sebelum post.</p>
+        <p>Berita Malaysia terkini daripada GDELT, portal tempatan dan sumber berita lain. AI bantu pilih dan kupas, tetapi sumber asal tetap wajib disemak sebelum post.</p>
       </div>
 
       <div class="idea-workbench">
@@ -804,7 +804,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
             <h2 id="ideaDiscoverTitle">Isu viral terkini</h2>
             <p>Pilih tag, tambah kata kunci jika perlu, kemudian cari isu yang ada potensi jadi artikel.</p>
           </div>
-          <span class="count-pill">RSS Malaysia</span>
+          <span class="count-pill">Multi-sumber MY</span>
         </div>
         <div class="idea-tag-row" id="ideaTagRow" role="group" aria-label="Filter tag idea"></div>
         <div class="idea-search-row"><label><span>Kata kunci tambahan <span class="label-note">(pilihan)</span></span><input id="ideaKeyword" type="search" placeholder="Contoh: Perodua, Harimau Malaya, KWSP" autocomplete="off"></label>
@@ -915,7 +915,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
             <p class="muted">Jimat kuota guna model ringan untuk Idea, Kad Fakta, semak fakta, cantikkan dan artikel Pendek/Sederhana. Artikel Panjang masih guna model 70B untuk draft. Kuota AI asal ialah 10,000 neurons sehari dan dikongsi semua Worker dalam akaun Cloudflare sama.</p>
           </div>
           <div id="providerFields" class="stack hidden">
-            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini AI (kuota percuma)</option><option value="meta">Meta AI (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="ecorouter">EcoRouter (pilih model)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (V4 Pro)</option><option value="openai">OpenAI</option></select></label>
+            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini AI (kuota percuma)</option><option value="meta">Meta AI (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="ecorouter">EcoRouter (pilih model)</option><option value="ollama">Ollama Cloud (model besar)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (V4 Pro)</option><option value="openai">OpenAI</option></select></label>
             <p class="muted" id="providerHint"></p>
             <label>Model<select id="modelSelect"></select></label>
             <label id="customModelField" class="hidden">Model custom<input id="model" placeholder="gemini-3.8-flash" autocomplete="off"></label>
@@ -1122,7 +1122,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","karena","memungkinkan","berbagai","penelitian","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.40";
+const APP_VERSION = "1.0.42";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -1181,6 +1181,7 @@ const PROVIDERS = {
   meta:{label:"Meta AI",model:"muse-ember-1.1",secretName:"META_API_KEY",hint:"Berbayar ikut token, anggaran 0.23 sen satu artikel. Kalau model kosong, guna muse-ember-1.1."},
   groq:{label:"Groq",model:"openai/gpt-oss-120b",secretName:"GROQ_API_KEY",hint:"Ada pelan percuma dengan had request dan token sehari. Kalau model kosong, guna openai/gpt-oss-120b."},
   ecorouter:{label:"EcoRouter",model:"deepseek-v4-pro",secretName:"ECOROUTER_API_KEY",hint:"Pilih model EcoRouter di bawah. deepseek-v4-pro disyorkan; auto ialah routing low. API key EcoRouter bermula gw_. Kalau model pilihan out of stock, MyArtikel cuba model A lain dulu."},
+  ollama:{label:"Ollama Cloud",model:"gpt-oss:120b",secretName:"OLLAMA_API_KEY",hint:"Model cloud Ollama melalui ollama.com. Secret dalam Cloudflare mesti nama OLLAMA_API_KEY. Model asal gpt-oss:120b; jangan letak suffix -cloud untuk API direct. Kalau akaun Ollama kau ada model cloud lain, pilih Model custom dan isi nama model dia."},
   openrouter:{label:"OpenRouter",model:"openrouter/free",secretName:"OPENROUTER_API_KEY",hint:"Kalau model kosong, guna openrouter/free. Model percuma boleh bertukar dan had harian dia rendah."},
   deepseek:{label:"DeepSeek",model:"deepseek-v4-pro",secretName:"DEEPSEEK_API_KEY",hint:"Berbayar tetapi murah. V4 Pro disyorkan untuk artikel; deepseek-flash ialah model low yang lebih laju dan jimat."},
   openai:{label:"OpenAI",model:"gpt-4o-mini",secretName:"OPENAI_API_KEY",hint:"Berbayar ikut token. Kalau model kosong, guna gpt-4o-mini."}
@@ -1205,6 +1206,12 @@ const MODEL_OPTIONS = {
     {value:"deepseek-v4-mod",label:"deepseek-v4-mod · 3x",hint:"Model A Text dalam katalog EcoRouter, guna kuota 3x."},
     {value:"auto",label:"auto · low / routing murah · 1x",hint:"EcoRouter pilih routing murah. Ini yang paling mudah gagal; elakkan untuk artikel panjang."}
   ],
+  ollama:[
+    {value:"gpt-oss:120b",label:"GPT-OSS 120B · kuat (disyorkan)",hint:"Model umum besar Ollama Cloud. Pilihan paling selamat untuk artikel."},
+    {value:"gpt-oss:20b",label:"GPT-OSS 20B · low / laju",hint:"Lebih ringan dan laju, tetapi lebih mudah gagal ikut arahan artikel panjang."},
+    {value:"deepseek-v3.1:671b",label:"DeepSeek V3.1 671B · kualiti tinggi",hint:"Model sangat besar. Mungkin lebih lambat dan guna kuota atau baki Ollama lebih banyak."},
+    {value:"qwen3-coder:480b",label:"Qwen3 Coder 480B · coding",hint:"Fokus coding. Bukan pilihan utama untuk artikel."}
+  ],
   openrouter:[
     {value:"openrouter/free",label:"OpenRouter Free · model percuma",hint:"Model percuma boleh bertukar dan had harian dia rendah."}
   ],
@@ -1224,6 +1231,7 @@ const PROVIDER_OPTION_LABELS={
   meta:"Meta AI (Ember murah)",
   groq:"Groq (pelan percuma)",
   ecorouter:"EcoRouter (pilih model)",
+  ollama:"Ollama Cloud (model besar)",
   openrouter:"OpenRouter (model percuma)",
   deepseek:"DeepSeek (V4 Pro)",
   openai:"OpenAI"
@@ -1360,7 +1368,12 @@ async function checkWorkerHealth(){
     const selectedNote=selection.mode==="server"?(data.authorized?(configuredProviders.includes(selection.provider)?PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih dan "+selectedSecretNote:PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih tetapi secret "+PROVIDERS[selection.provider].secretName+" belum dikesan"):PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih"):"AI asal dipilih";
     const serverNote=data.authorized?(configured.length?"API Cloudflare: "+configured.join(", "):"API Cloudflare: belum ada provider secret"):"API Cloudflare disembunyikan sehingga kod akses sah";
     const autofillNote=providerAutofill.changed?"Penyedia ditukar automatik kepada "+PROVIDERS[providerAutofill.to].label+" sebab secret "+PROVIDERS[providerAutofill.from].label+" belum ada":"";
-    status.textContent="Frontend v"+APP_VERSION+" · "+workerNote+" · "+accessNote+" · "+selectedNote+(autofillNote?" · "+autofillNote:"")+" · "+serverNote+".";
+    const ideaSources=Array.isArray(data.ideaSources)?data.ideaSources:[];
+    const ideaOptional=data.ideaOptionalSources&&typeof data.ideaOptionalSources==="object"?data.ideaOptionalSources:null;
+    const ideaNote=ideaSources.includes("GDELT")
+      ?"Sumber idea: GDELT + Portal Malaysia + RSS sandaran"+(data.authorized&&ideaOptional?` · Currents ${ideaOptional.currents?"aktif":"belum"} · GNews ${ideaOptional.gnews?"aktif":"belum"}`:"")
+      :"Sumber idea Worker lama: RSS";
+    status.textContent="Frontend v"+APP_VERSION+" · "+workerNote+" · "+accessNote+" · "+selectedNote+(autofillNote?" · "+autofillNote:"")+" · "+serverNote+" · "+ideaNote+".";
   }catch(error){
     status.textContent="Frontend v"+APP_VERSION+" · Worker AI tidak dapat disemak: "+(error.message||"ralat rangkaian");
   }finally{
@@ -1373,11 +1386,13 @@ function normalizeProviderModel(provider,model){
   let value=String(model||"").trim();
   if(cleanProvider==="gemini")value=value.replace(/^models\//i,"");
   if(cleanProvider==="ecorouter")value=value.replace(/^ecorouter\//i,"");
+  if(cleanProvider==="ollama")value=value.replace(/^ollama\//i,"").replace(/-cloud$/i,"").replace(/:cloud$/i,"");
   const genericModels={
     gemini:["gemini","gemini ai","google gemini","google","default","auto","flash"],
     meta:["meta","meta ai","ember","default","auto"],
     groq:["groq","default","auto"],
     ecorouter:["ecorouter","eco router","default"],
+    ollama:["ollama","ollama cloud","cloud","default","auto"],
     openrouter:["openrouter","default"],
     deepseek:["deepseek","default","auto"],
     openai:["openai","chatgpt","default","auto"]
@@ -1435,7 +1450,8 @@ function friendlyAiErrorMessage(message){
   const text=String(message||"").trim();
   if(/4006|daily free allocation|used up.*neurons/i.test(text))return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna API Cloudflare dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
   if(/EcoRouter gagal/i.test(text))return text+" Draft kau tidak hilang.";
-  if(/is not found for API version|not supported for generateContent|model.*not found/i.test(text))return "Nama model AI dalam Tetapan tidak sah. Pilih model kuat dalam dropdown Model, atau isi nama model penuh seperti gemini-3.8-flash. Detail asal: "+text+" Draft kau tidak hilang.";
+  if(/Ollama Cloud.*(HTTP 401|HTTP 403|unauthorized|forbidden|invalid api key)/i.test(text))return "Ollama Cloud tolak API key. Semak secret OLLAMA_API_KEY dalam Cloudflare ialah API key dari ollama.com/settings/keys, bukan nama model atau URL. Detail asal: "+text+" Draft kau tidak hilang.";
+  if(/is not found for API version|not supported for generateContent|model.*not found/i.test(text))return "Nama model AI dalam Tetapan tidak sah atau model itu tiada dalam akaun provider. Pilih model kuat dalam dropdown Model, atau isi nama model penuh yang provider itu sokong. Detail asal: "+text+" Draft kau tidak hilang.";
   return text||"Enjin AI gagal jawab. Cuba lagi.";
 }
 function stashProviderInputs(){
@@ -2575,6 +2591,7 @@ function normalizeIdea(raw){
     perlu_semak:String(raw.perlu_semak||"").trim().slice(0,700),
     url:safeIdeaUrl(raw.url),
     sumber:String(raw.sumber||raw.source||"").trim().slice(0,100),
+    provider:String(raw.provider||"").trim().slice(0,60),
     tarikh:String(raw.tarikh||raw.date||"").trim().slice(0,80),
     aiCurated:raw.aiCurated!==false,
     analysis:String(raw.analysis||"").trim().slice(0,12000),
@@ -2636,7 +2653,7 @@ function ideaField(label,value){
 }
 function ideaCard(idea){
   const url=safeIdeaUrl(idea.url);
-  const meta=[idea.tag,idea.sumber,formatIdeaDate(idea.tarikh)].filter(Boolean);
+  const meta=[idea.tag,idea.sumber,idea.provider&&idea.provider!=="Portal Malaysia"?idea.provider:"",formatIdeaDate(idea.tarikh)].filter(Boolean);
   const sourceAction=url
     ? `<a class="idea-source-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Sumber</a>`
     : `<span class="idea-source-btn disabled" aria-disabled="true">Sumber</span>`;
@@ -2685,7 +2702,7 @@ async function discoverIdeas(){
   const customButton=$("customIdeaAnalyzeBtn");
   button.disabled=true;
   if(customButton)customButton.disabled=true;
-  setIdeaStatus("Agen Idea sedang semak suapan berita Malaysia ("+aiSelectionLabel()+")...",true);
+  setIdeaStatus("Agen Idea sedang semak GDELT, portal Malaysia dan sumber berita lain ("+aiSelectionLabel()+")...",true);
   try{
     const data=await callIdeaEndpoint({
       action:"discover",
@@ -2697,12 +2714,15 @@ async function discoverIdeas(){
     renderIdeas();
     if(!ideas.length){
       setIdeaStatus("Tiada idea dijumpai untuk pilihan ini. Cuba tag atau kata kunci lain.");
-    }else if(data.aiCurated===false){
-      const modeLabel=data.mode==="server"?"API Cloudflare":"AI asal";
-      setIdeaStatus((data.warning||"AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.")+" ("+modeLabel+" · "+(data.providerLabel||data.provider||"AI")+")");
     }else{
-      const failedNote=data.failedFeeds?` ${data.failedFeeds} suapan gagal dibaca, tetapi suapan lain tetap digunakan.`:"";
-      setIdeaStatus(`${ideas.length} idea dijumpai.${failedNote} ${formatAiUsage(data,"Idea disusun")} Semak sumber asal sebelum tulis.`);
+      const failedNote=data.failedFeeds?` ${data.failedFeeds} sumber gagal dibaca, tetapi sumber lain tetap digunakan.`:"";
+      const sourceNote=Array.isArray(data.newsSources)&&data.newsSources.length?` Sumber: ${data.newsSources.join(", ")}.`:"";
+      if(data.aiCurated===false){
+        const modeLabel=data.mode==="server"?"API Cloudflare":"AI asal";
+        setIdeaStatus((data.warning||"AI tidak dapat susun senarai ini, jadi senarai berita asal dipaparkan.")+sourceNote+failedNote+" ("+modeLabel+" · "+(data.providerLabel||data.provider||"AI")+")");
+      }else{
+        setIdeaStatus(`${ideas.length} idea dijumpai.${sourceNote}${failedNote} ${formatAiUsage(data,"Idea disusun")} Semak sumber asal sebelum tulis.`);
+      }
     }
   }catch(error){
     setIdeaStatus(error.message||"Agen Idea gagal cari isu. Cuba lagi.");
@@ -2727,6 +2747,7 @@ function ideaAnalyzePayload(idea){
       perlu_semak:idea.perlu_semak,
       context:idea.context||"",
       sumber:idea.sumber,
+      provider:idea.provider||"",
       tarikh:idea.tarikh,
       url:safeIdeaUrl(idea.url)
     }

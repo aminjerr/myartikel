@@ -15,11 +15,15 @@ curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN"
 curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN" -H "X-MyArtikel-Access: $ACCESS_TOKEN"
 ```
 
-Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.40`.
+Jangkaan: kedua-dua respons ada `ideaSources` yang senaraikan GDELT, Portal Malaysia, Currents API (pilihan), GNews (pilihan), Bing News, dan Google News. Respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, `qualityModel`, `ideaOptionalSources`, dan `ideaSecretNames`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.42`. `ideaOptionalSources` hanya boolean status secret Currents dan GNews; nilai API key tidak boleh muncul dalam health.
 
 Semakan UI provider: letak hanya sebahagian secret provider dalam Cloudflare, buka Tetapan, dan tekan **Semak Worker AI**. Jangkaan: dropdown Penyedia AI labelkan provider yang ada secret sebagai `secret ada`, provider tanpa secret sebagai `tiada secret` dan disabled. Jika provider pilihan semasa tiada secret, MyArtikel tukar automatik kepada provider pertama yang ada secret dan simpan pilihan itu. Jika kod akses belum sah, senarai provider tidak dikunci kerana status secret disembunyikan.
 
 Semakan 3 akaun Gemini: letak `GEMINI_API_KEY` untuk akaun pertama, `GEMINI_API_KEY_2` untuk akaun kedua, dan `GEMINI_API_KEY_3` untuk akaun ketiga. Jangkaan health authorized ada `serverProviders` mengandungi `gemini` sekali sahaja dan `serverProviderKeyCounts.gemini` ialah `3`. Dropdown papar `Gemini AI · 3 akaun · secret ada`. Worker cuba akaun pertama dulu; jika akaun itu kena kuota, rate limit, atau API key tidak sah, Worker cuba akaun kedua dan ketiga dalam request yang sama. Hasil jana papar akaun yang berjaya, contohnya `akaun 2/3`. Nama secret yang sama tidak boleh diulang dalam Cloudflare; akaun tambahan mesti guna suffix `_2`, `_3` dan seterusnya sehingga `_10`.
+
+Semakan Ollama Cloud: letak secret `OLLAMA_API_KEY` dalam Cloudflare dengan API key dari `ollama.com/settings/keys`. Jangkaan health authorized ada `serverProviders` mengandungi `ollama`, dropdown papar `Ollama Cloud (model besar) · secret ada`, dan status Worker senaraikan `Ollama Cloud`. Model asal ialah `gpt-oss:120b` melalui `https://ollama.com/v1/chat/completions`. Jangan guna nama CLI `gpt-oss:120b-cloud` untuk API direct; MyArtikel buang suffix `-cloud` atau `:cloud` jika tersalah isi. Akaun Ollama tambahan boleh guna `OLLAMA_API_KEY_2`, `OLLAMA_API_KEY_3` dan seterusnya, sama macam provider lain.
+
+Semakan sumber Idea pilihan: Currents dan GNews tidak wajib. Jika mahu guna, letak secret `CURRENTS_API_KEY` dan/atau `GNEWS_API_KEY` dalam Cloudflare Worker yang sama. Jangkaan status **Semak Worker AI** papar `Currents aktif` atau `Currents belum`, dan `GNews aktif` atau `GNews belum`, selepas kod akses sah. Tanpa kedua-dua secret, Agen Idea tetap guna GDELT dan JSON portal Malaysia. Currents guna negara `MY`, bahasa `ms`, dan kategori ikut tag. GNews guna negara `my`; bahasa Melayu dan kategori Automotif tidak disokong khusus, jadi Automotif guna carian kata kunci dan berita GNews mungkin lebih lewat daripada portal.
 
 ## 1. cleanContextValue + generate Haiwan selain kes lama
 
@@ -113,7 +117,25 @@ curl -s "$WORKER_URL/ideas" \
   -d '{"mode":"default","defaultProfile":"jimat","action":"discover","tag":"Berita Semasa","keyword":""}'
 ```
 
-Jangkaan: `ok` ialah `true`, setiap idea ada tajuk, sumber, URL, dan tarikh yang dipautkan semula oleh backend daripada rekod RSS asal. Jika berita serupa digabung, `mentions` pada rekod calon boleh lebih daripada 1 sebelum idea disusun.
+Jangkaan: `ok` ialah `true`, `newsSources` senaraikan penyedia yang benar-benar bagi calon, contohnya `GDELT` dan `Portal Malaysia`, dan setiap idea ada tajuk, sumber, `provider`, URL, dan tarikh yang dipautkan semula oleh backend daripada rekod sumber asal. RSS Bing/Google hanya sandaran bila calon utama terlalu sedikit, ringkasan terlalu kurang, atau ada tag kosong; jika sumber utama cukup, `newsSources` tidak perlu ada Bing News atau Google News. Jika sebahagian portal atau API gagal tetapi sumber lain cukup, respons tetap `ok`, `failedFeeds` lebih daripada 0, dan `feedErrors` ringkaskan kegagalan tanpa dedahkan API key. Jika berita serupa digabung, `mentions` pada rekod calon boleh lebih daripada 1 sebelum idea disusun.
+
+Semakan tag Semua dan kata kunci Automotif:
+
+```bash
+curl -s "$WORKER_URL/ideas" \
+  -H "Origin: $ORIGIN" \
+  -H "Content-Type: application/json" \
+  -H "X-MyArtikel-Access: $ACCESS_TOKEN" \
+  -d '{"mode":"default","defaultProfile":"jimat","action":"discover","tag":"Semua","keyword":""}'
+
+curl -s "$WORKER_URL/ideas" \
+  -H "Origin: $ORIGIN" \
+  -H "Content-Type: application/json" \
+  -H "X-MyArtikel-Access: $ACCESS_TOKEN" \
+  -d '{"mode":"default","defaultProfile":"jimat","action":"discover","tag":"Automotif","keyword":"Perodua"}'
+```
+
+Jangkaan: pilihan Semua cuba seimbangkan Hiburan, Politik, Sukan, Automotif, dan Berita Semasa. Pilihan Automotif dengan kata kunci kekal dalam tag Automotif. Endpoint JSON portal ialah best-effort; portal yang tutup WordPress REST API atau sekat Cloudflare hanya dikira dalam `failedFeeds`, bukan jatuhkan seluruh carian selagi sumber lain ada calon.
 
 
 ## 6. Generate Threads voice
