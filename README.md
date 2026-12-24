@@ -29,14 +29,10 @@ WRITING_RULES.md
 - Quality Panel asingkan tajuk daripada hook dan semak frasa filler kesihatan yang generik.
 - 56 kategori dalam 8 kumpulan: Ilmu & Dunia, Malaysia & Masyarakat, Teknologi & Digital, Kenderaan & Pergerakan, Alam & Kesihatan, Duit, Kerja & Hidup, Keluarga & Diri, dan Hiburan & Kreatif.
 - Setiap kategori ada checklist fakta dan risiko sendiri. Home ada carian kategori, manakala skrin Buat Artikel guna dropdown berkumpulan dan hint checklist.
-- Versi 1.0.20: semua API key provider diurus sepenuhnya melalui **Cloudflare Worker Secrets** (`Settings → Variables and Secrets`), tiada lagi input atau simpanan API key dalam browser.
-- Senarai nama Secret (isi mana yang nak guna sahaja):
-  - `GEMINI_API_KEY` (pilihan model: `GEMINI_MODEL`)
-  - `META_API_KEY` (pilihan model: `META_MODEL`)
-  - `GROQ_API_KEY` (pilihan model: `GROQ_MODEL`)
-  - `ECOROUTER_API_KEY` (pilihan model: `ECOROUTER_MODEL`)
-  - `OPENROUTER_API_KEY` (pilihan model: `OPENROUTER_MODEL`)
-  - `DEEPSEEK_API_KEY` (pilihan model: `DEEPSEEK_MODEL`)
-  - `OPENAI_API_KEY` (pilihan model: `OPENAI_MODEL`)
-- Endpoint `/health` hanya pulangkan senarai nama provider yang aktif (`configuredProviders`), tidak pernah dedahkan nilai secret.
-- Kotak token bawah Hasil artikel dan butang Semak Worker AI dalam Tetapan memaparkan versi Worker serta status Secrets aktif. Metadata tidak dimasukkan ke dalam artikel atau hasil Copy.
+- BYOK dan API Cloudflare menyokong Gemini AI, Meta AI, Groq, EcoRouter, OpenRouter, DeepSeek, dan OpenAI.
+- Mod API Cloudflare membaca secret `GEMINI_API_KEY`, `META_API_KEY`, `GROQ_API_KEY`, `ECOROUTER_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`, dan `OPENAI_API_KEY` dalam Cloudflare Worker.
+- Mod API Cloudflare wajib ada secret `APP_ACCESS_TOKEN`. Kod yang sama diisi dalam Tetapan MyArtikel dan dihantar melalui header `X-MyArtikel-Access`. Bila `APP_ACCESS_TOKEN` ditetapkan, endpoint AI dan Idea dilindungi untuk semua mod.
+- Jangan letak API key provider dalam `wrangler.toml`, GitHub, atau frontend. Tambah sebagai Cloudflare Secret jenis Secret, environment Production.
+- Model dan API key disimpan berasingan ikut provider.
+
+- v1.0.21: pilihan Enjin AI auto-save sebaik sahaja Mod AI/provider/model/kod akses ditukar. Status Agen Idea tunjuk mod dan provider yang sedang digunakan; fallback RSS sebut provider yang gagal.

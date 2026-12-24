@@ -81,7 +81,7 @@ function isWorkersAiQuotaError(error) {
   return message.includes("4006") || message.includes("daily free allocation") || (message.includes("neurons") && message.includes("used up"));
 }
 function workersAiQuotaMessage() {
-  return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni tukar ke provider Cloudflare Secrets dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
+  return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna API Cloudflare atau BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
 }
 function friendlyAiError(error) {
   return isWorkersAiQuotaError(error) ? workersAiQuotaMessage() : (error?.message || "Enjin AI gagal.");
@@ -217,11 +217,10 @@ function editorPromptFor(category) {
 }
 
 function corsHeaders(origin) {
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://aminjerr.github.io";
   return {
-    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Origin": origin || "https://aminjerr.github.io",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-MyArtikel-Access",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -275,8 +274,7 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = UPSTREAM_TIME
 function cleanContextValue(body, message, field, label) {
   const value = body?.context?.[field];
   if (typeof value === "string" && value.trim()) return value.trim().slice(0, 100);
-  const safeLabel = String(label || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = String(message || "").match(new RegExp(`(?:^|\\n)${safeLabel}:\\s*([^\\n]+)`));
+  const match = String(message || "").match(new RegExp(`(?:^|\n)${label}:\s*([^\n]+)`));
   return match ? match[1].trim().slice(0, 100) : "";
 }
 function checkDefaultRateLimit(request, origin) {
@@ -299,13 +297,13 @@ function checkDefaultRateLimit(request, origin) {
   return true;
 }
 const PROVIDER_CONFIG = {
-  gemini: { label: "Gemini AI", model: "gemini-2.5-flash", secret: "GEMINI_API_KEY", modelVar: "GEMINI_MODEL" },
-  meta: { label: "Meta AI", model: "muse-ember-1.1", url: "https://api.meta.ai/v1/chat/completions", secret: "META_API_KEY", modelVar: "META_MODEL" },
-  groq: { label: "Groq", model: "openai/gpt-oss-120b", url: "https://api.groq.com/openai/v1/chat/completions", secret: "GROQ_API_KEY", modelVar: "GROQ_MODEL" },
-  ecorouter: { label: "EcoRouter", model: "auto", url: "https://api.ecorouter.top/v1/chat/completions", secret: "ECOROUTER_API_KEY", modelVar: "ECOROUTER_MODEL" },
-  openrouter: { label: "OpenRouter", model: "openrouter/free", url: "https://openrouter.ai/api/v1/chat/completions", secret: "OPENROUTER_API_KEY", modelVar: "OPENROUTER_MODEL" },
-  deepseek: { label: "DeepSeek", model: "deepseek-flash", url: "https://api.deepseek.com/chat/completions", secret: "DEEPSEEK_API_KEY", modelVar: "DEEPSEEK_MODEL" },
-  openai: { label: "OpenAI", model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions", secret: "OPENAI_API_KEY", modelVar: "OPENAI_MODEL" }
+  gemini: { label: "Gemini AI", model: "gemini-2.5-flash", secretName: "GEMINI_API_KEY" },
+  meta: { label: "Meta AI", model: "muse-ember-1.1", secretName: "META_API_KEY", url: "https://api.meta.ai/v1/chat/completions" },
+  groq: { label: "Groq", model: "openai/gpt-oss-120b", secretName: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions" },
+  ecorouter: { label: "EcoRouter", model: "auto", secretName: "ECOROUTER_API_KEY", url: "https://api.ecorouter.top/v1/chat/completions" },
+  openrouter: { label: "OpenRouter", model: "openrouter/free", secretName: "OPENROUTER_API_KEY", url: "https://openrouter.ai/api/v1/chat/completions" },
+  deepseek: { label: "DeepSeek", model: "deepseek-flash", secretName: "DEEPSEEK_API_KEY", url: "https://api.deepseek.com/chat/completions" },
+  openai: { label: "OpenAI", model: "gpt-4o-mini", secretName: "OPENAI_API_KEY", url: "https://api.openai.com/v1/chat/completions" }
 };
 function cleanProvider(provider) {
   return PROVIDER_CONFIG[provider] ? provider : "gemini";
@@ -314,29 +312,6 @@ function cleanModel(provider, model) {
   const value = String(model || "").trim().slice(0, 200);
   if (value) return value;
   return PROVIDER_CONFIG[cleanProvider(provider)].model;
-}
-function getProviderSecret(env, provider) {
-  const keyName = PROVIDER_CONFIG[provider]?.secret;
-  if (!keyName || !env) return "";
-  const value = env[keyName];
-  return typeof value === "string" ? value.trim() : "";
-}
-function getProviderModel(env, provider, requestedModel) {
-  const fromReq = String(requestedModel || "").trim().slice(0, 200);
-  if (fromReq) return fromReq;
-  const config = PROVIDER_CONFIG[cleanProvider(provider)];
-  const fromEnv = config?.modelVar && env && typeof env[config.modelVar] === "string"
-    ? env[config.modelVar].trim().slice(0, 200)
-    : "";
-  return fromEnv || config.model;
-}
-function configuredProviders(env) {
-  return Object.keys(PROVIDER_CONFIG).filter(provider => !!getProviderSecret(env, provider));
-}
-function providerSecretsMap() {
-  const map = {};
-  for (const [key, cfg] of Object.entries(PROVIDER_CONFIG)) map[key] = cfg.secret;
-  return map;
 }
 function providerLabel(provider) {
   if (provider === "workers-ai") return "Cloudflare Workers AI";
@@ -368,6 +343,51 @@ function addUsage(first, second) {
 }
 function usageFromResponse(data) {
   return normalizeUsage(data?.usage || data?.usageMetadata || data?.result?.usage || {});
+}
+function accessTokenConfigured(env) {
+  return !!String(env?.APP_ACCESS_TOKEN || "").trim();
+}
+function hasValidAccessToken(request, env) {
+  const expected = String(env?.APP_ACCESS_TOKEN || "").trim();
+  if (!expected) return false;
+  const supplied = String(request.headers.get("X-MyArtikel-Access") || "").trim();
+  if (!supplied) return false;
+  let diff = expected.length ^ supplied.length;
+  const length = Math.max(expected.length, supplied.length);
+  for (let i = 0; i < length; i++) {
+    diff |= (expected.charCodeAt(i) || 0) ^ (supplied.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+function configuredServerProviders(env) {
+  return Object.keys(PROVIDER_CONFIG).filter(provider => String(env?.[PROVIDER_CONFIG[provider].secretName] || "").trim());
+}
+function resolveAiConfig(request, env, body, origin) {
+  const mode = ["server", "byok"].includes(body.mode) ? body.mode : "default";
+  if (mode !== "default" && !PROVIDER_CONFIG[body.provider]) {
+    return { error: json({ ok:false, error:"Provider AI tidak sah." }, 400, origin) };
+  }
+  if (mode === "server" && !accessTokenConfigured(env)) {
+    return { error: json({ ok:false, error:"APP_ACCESS_TOKEN belum ditetapkan dalam Cloudflare. Mod API Cloudflare dikunci sehingga kod akses peribadi ditetapkan." }, 503, origin) };
+  }
+  if (accessTokenConfigured(env) && !hasValidAccessToken(request, env)) {
+    return { error: json({ ok:false, error:"Kod akses MyArtikel tidak sah atau belum diisi dalam Tetapan." }, 401, origin) };
+  }
+  const provider = cleanProvider(body.provider);
+  const model = cleanModel(provider, body.model);
+  let apiKey = "";
+  if (mode === "byok") {
+    apiKey = String(body.apiKey || "").trim();
+    if (!apiKey) return { error: json({ ok:false, error:"API key BYOK belum diisi." }, 400, origin) };
+    if (apiKey.length > 4096) return { error: json({ ok:false, error:"API key terlalu panjang." }, 400, origin) };
+  } else if (mode === "server") {
+    const secretName = PROVIDER_CONFIG[provider].secretName;
+    apiKey = String(env?.[secretName] || "").trim();
+    if (!apiKey) {
+      return { error: json({ ok:false, error:`Secret ${secretName} belum ada dalam Cloudflare untuk ${PROVIDER_CONFIG[provider].label}.` }, 503, origin) };
+    }
+  }
+  return { mode, provider, model, apiKey, defaultProfile: cleanDefaultProfile(body.defaultProfile) };
 }
 function normalizeText(value) {
   return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -415,18 +435,8 @@ async function runWorkersModel(env, model, systemPrompt, message, maxTokens = 16
     max_tokens: maxTokens,
     temperature
   });
-  const choiceContent = result?.choices?.[0]?.message?.content;
-  const text = typeof result?.response === "string"
-    ? result.response
-    : typeof result?.result?.response === "string"
-      ? result.result.response
-      : Array.isArray(choiceContent)
-        ? choiceContent.map(part => part?.text || part?.content || "").join("")
-        : typeof choiceContent === "string"
-          ? choiceContent
-          : "";
   return {
-    text,
+    text: result.response || result.result?.response || "",
     usage: usageFromResponse(result)
   };
 }
@@ -478,7 +488,6 @@ async function runDefault(env, message, task = "generate", options = {}) {
       usage: addUsage(firstResult.usage, editedResult.usage)
     };
   } catch (error) {
-    console.error(JSON.stringify({ event: "workers_editor_fallback", model: plan.editor, error: String(error?.message || error) }));
     return { text: draft, model, usage: firstResult.usage };
   }
 }
@@ -496,7 +505,8 @@ async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, t
   if (!res.ok) throw new Error(data.error?.message || "Gemini gagal jawab.");
   return {
     text: data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "",
-    usage: usageFromResponse(data)
+    usage: usageFromResponse(data),
+    model
   };
 }
 async function runOpenAICompatible(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
@@ -559,7 +569,6 @@ async function runByok(provider, apiKey, model, message, task = "generate", opti
       model: editedResult.model || firstResult.model || model
     };
   } catch (error) {
-    console.error(JSON.stringify({ event: "byok_editor_fallback", provider, model, error: String(error?.message || error) }));
     return { text: draft, usage: firstResult.usage, model: firstResult.model || model };
   }
 }
@@ -601,11 +610,11 @@ function decodeXmlEntities(value) {
   return String(value || "")
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
       const code = parseInt(hex, 16);
-      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
     })
     .replace(/&#(\d+);/g, (_, dec) => {
       const code = parseInt(dec, 10);
-      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
     })
     .replace(/&nbsp;/gi, " ")
     .replace(/&quot;/gi, '"')
@@ -881,27 +890,17 @@ async function handleIdeas(request, env, origin) {
     return json({ ok:false, error:"Action Idea tidak sah. Guna discover atau analyze." }, 400, origin);
   }
 
-  const mode = body.mode === "byok" ? "byok" : "default";
-  if (!ALLOWED_ORIGINS.has(origin)) {
-    return json({ ok:false, error:"Endpoint ini hanya boleh digunakan dari laman MyArtikel yang dibenarkan." }, 403, origin);
-  }
-  if (!checkDefaultRateLimit(request, origin)) {
-    return json({ ok:false, error:"Terlalu banyak permintaan. Cuba lagi kemudian." }, 429, origin);
-  }
-  if (mode === "byok" && !PROVIDER_CONFIG[body.provider]) {
-    return json({ ok:false, error:"Provider AI tidak sah." }, 400, origin);
-  }
-  const provider = cleanProvider(body.provider);
-  const model = getProviderModel(env, provider, body.model);
-  let apiKey = "";
-  if (mode === "byok") {
-    apiKey = getProviderSecret(env, provider);
-    if (!apiKey) {
-      const secretName = PROVIDER_CONFIG[provider].secret;
-      return json({ ok:false, error:`Secret ${secretName} belum diset dalam Cloudflare Worker (Settings → Variables and Secrets).` }, 400, origin);
+  const aiConfig = resolveAiConfig(request, env, body, origin);
+  if (aiConfig.error) return aiConfig.error;
+  const { mode, provider, model } = aiConfig;
+  if (mode === "default") {
+    if (!ALLOWED_ORIGINS.has(origin)) {
+      return json({ ok:false, error:"Mode AI Default hanya boleh digunakan dari laman MyArtikel yang dibenarkan." }, 403, origin);
+    }
+    if (!checkDefaultRateLimit(request, origin)) {
+      return json({ ok:false, error:"Terlalu banyak permintaan AI Default. Cuba lagi kemudian atau guna API Cloudflare." }, 429, origin);
     }
   }
-  const aiConfig = { mode, provider, model, apiKey, defaultProfile: cleanDefaultProfile(body.defaultProfile) };
 
   try {
     if (action === "discover") {
@@ -950,10 +949,14 @@ async function handleIdeas(request, env, origin) {
         if (!ideas.length) throw new Error("AI tidak pulangkan idea yang boleh dipadankan dengan RSS.");
         aiCurated = true;
       } catch (error) {
-        console.error(JSON.stringify({ event: "idea_curation_fallback", mode, provider: usedProvider, model: usedModel, error: String(error?.message || error) }));
         ideas = candidates.slice(0, IDEA_MAX_IDEAS).map(candidate => fallbackIdeaFromCandidate(candidate, selectedTag));
         aiCurated = false;
-        warning = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma") ? `${workersAiQuotaMessage()} Senarai RSS asal dipaparkan.` : "AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.";
+        const detail = cleanIdeaText(error?.message || "", 220);
+        warning = mode === "default" && (isWorkersAiQuotaError(error) || detail.startsWith("Kuota AI percuma"))
+          ? `${workersAiQuotaMessage()} Senarai RSS asal dipaparkan.`
+          : mode === "default"
+            ? "AI asal tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan."
+            : `${providerLabel(provider)} gagal susun senarai ini${detail ? `: ${detail}` : ""}. Senarai RSS asal dipaparkan.`;
       }
 
       return json({
@@ -1039,7 +1042,8 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.20", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), configuredProviders:configuredProviders(env), providerSecrets:providerSecretsMap(), keySource:"cloudflare-secrets", model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
+      const authorized = hasValidAccessToken(request, env);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.21", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), providerLabels:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.label])), serverSecretNames:Object.fromEntries(Object.entries(PROVIDER_CONFIG).map(([key, value]) => [key, value.secretName])), accessProtected:accessTokenConfigured(env), authorized, serverProviders:authorized ? configuredServerProviders(env) : [], model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname === "/ideas") {
@@ -1065,18 +1069,17 @@ export default {
     if (body === null) return json({ ok:false, error:"Payload terlalu besar." }, 413, origin);
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok:false, error:"JSON tidak sah." }, 400, origin);
 
-    const mode = body.mode === "byok" ? "byok" : "default";
-    if (!ALLOWED_ORIGINS.has(origin)) {
-      return json({ ok:false, error:"Endpoint ini hanya boleh digunakan dari laman MyArtikel yang dibenarkan." }, 403, origin);
+    const aiConfig = resolveAiConfig(request, env, body, origin);
+    if (aiConfig.error) return aiConfig.error;
+    const { mode, provider, model } = aiConfig;
+    if (mode === "default") {
+      if (!ALLOWED_ORIGINS.has(origin)) {
+        return json({ ok:false, error:"Mode AI Default hanya boleh digunakan dari laman MyArtikel yang dibenarkan." }, 403, origin);
+      }
+      if (!checkDefaultRateLimit(request, origin)) {
+        return json({ ok:false, error:"Terlalu banyak permintaan AI Default. Cuba lagi kemudian atau guna API Cloudflare." }, 429, origin);
+      }
     }
-    if (!checkDefaultRateLimit(request, origin)) {
-      return json({ ok:false, error:"Terlalu banyak permintaan. Cuba lagi kemudian." }, 429, origin);
-    }
-    if (mode === "byok" && !PROVIDER_CONFIG[body.provider]) {
-      return json({ ok:false, error:"Provider AI tidak sah." }, 400, origin);
-    }
-    const provider = cleanProvider(body.provider);
-    const model = getProviderModel(env, provider, body.model);
     const message = String(body.message || "").trim().slice(0, 30000);
     const task = ["generate", "polish", "factcheck", "factcard"].includes(body.task) ? body.task : "generate";
     const category = cleanContextValue(body, message, "category", "Kategori");
@@ -1088,17 +1091,12 @@ export default {
       let usedModel = model;
       let usage = normalizeUsage();
       if (mode === "default") {
-        const result = await runDefault(env, message, task, { category, length, profile: cleanDefaultProfile(body.defaultProfile) });
+        const result = await runDefault(env, message, task, { category, length, profile: aiConfig.defaultProfile });
         text = result.text;
         usedModel = result.model;
         usage = result.usage;
       } else {
-        const apiKey = getProviderSecret(env, provider);
-        if (!apiKey) {
-          const secretName = PROVIDER_CONFIG[provider].secret;
-          return json({ ok:false, error:`Secret ${secretName} belum diset dalam Cloudflare Worker (Settings → Variables and Secrets).` }, 400, origin);
-        }
-        const result = await runByok(provider, apiKey, model, message, task, { category });
+        const result = await runByok(provider, aiConfig.apiKey, model, message, task, { category });
         text = result.text;
         usedModel = result.model || model;
         usage = result.usage;
