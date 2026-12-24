@@ -169,7 +169,6 @@ details[open]>summary .chevron{transform:rotate(180deg)}
 .category-hint:empty{display:none}
 
 /* Create */
-.form-section{padding:0;overflow:hidden}
 .form-section-head{display:flex;gap:12px;padding:18px 20px 0}
 .form-section-head p,.summary-copy p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .step-badge{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800}
@@ -190,7 +189,6 @@ details[open]>summary .chevron{transform:rotate(180deg)}
 .fact-group{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--surface)}
 .fact-group-head,.fact-card-summary,.fact-card-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fact-item{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:var(--surface)}
-.fact-item.unselected{opacity:.62}
 .fact-item.selected{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft)}
 .fact-item input[type="checkbox"],.check input{width:20px;height:20px;min-height:20px;accent-color:var(--accent);flex:0 0 auto}
 .fact-delete,.fact-add{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:650}
@@ -228,9 +226,6 @@ details[open]>summary .chevron{transform:rotate(180deg)}
 .check-icon{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--muted)}
 .check-icon .icon{width:15px;height:15px}
 .check-item .muted{display:block;margin-top:2px;font-size:13px}
-.check-icon.warn{background:var(--warn-soft);color:var(--warn)}
-.check-state.ok{color:var(--ok)}
-.check-state.warn{color:var(--warn)}
 .check-state{margin-left:auto;font-size:12px;font-weight:750;color:var(--muted);white-space:nowrap}
 
 /* Idea */
@@ -243,7 +238,7 @@ details[open]>summary .chevron{transform:rotate(180deg)}
 .idea-main-btn{width:100%;margin-top:14px}
 .idea-panel .status{margin-top:12px}
 .idea-card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.idea-card-summary{cursor:pointer;padding:18px;list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.idea-card-summary{cursor:pointer;padding:18px;list-style:none}
 .idea-card-summary::-webkit-details-marker{display:none}
 .idea-title-wrap{display:grid;gap:8px}
 .idea-meta{display:flex;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:12px}
@@ -379,12 +374,62 @@ details[open]>summary .chevron{transform:rotate(180deg)}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
+
+/* Phase 4 editor workflow */
+.form-section{padding:0;overflow:hidden}
+.fact-item.unselected{opacity:.62}
+.check-icon.warn{background:var(--warn-soft);color:var(--warn)}
+.check-state.ok{color:var(--ok)}.check-state.warn{color:var(--warn)}
+.idea-card-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 h4{margin:0;font-size:14px;line-height:1.35}
 .fact-group-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .quality-panel>summary{display:block}
 .quality-summary-row .eyebrow{display:block;margin-bottom:4px}
 .quality-summary-row p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .idea-hook b,.idea-warning b{display:block;margin-bottom:4px}
+.editor-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.editor-title-preview{font-weight:700;max-width:min(520px,100%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-meta .meta{font-size:13px}
+.editor-stepper{position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top) + 8px);z-index:18;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0 4px;padding:7px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:var(--shadow-md);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.editor-step{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:13px;padding:9px 10px;text-align:left;font-weight:700}
+.editor-step:hover{background:var(--soft);color:var(--text)}
+.editor-step .step-num{width:27px;height:27px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:800}
+.editor-step small{display:block;color:var(--faint);font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-step .step-copy{min-width:0}
+.editor-step .step-name{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-step.active{border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--accent-soft);color:var(--accent)}
+.editor-step.active .step-num{background:var(--accent);color:var(--accent-contrast)}
+.editor-step.done{color:var(--ok)}
+.editor-step.done .step-num{background:var(--ok-soft);color:var(--ok)}
+.field-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.field-count{color:var(--faint);font-size:12px;font-weight:600;white-space:nowrap}
+.action-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.action-head b{font-size:14px}
+.action-head span{color:var(--muted);font-size:13px;text-align:right}
+.action-status{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px}
+.action-status .status,.action-status .autosave-msg{margin:0}
+.review-layout{display:grid;gap:14px;margin:14px 0}
+.review-layout>.card{margin:0}
+.output-head{align-items:center}
+.output-head-main{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#article:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+@media(max-width:640px){
+  .editor-step{justify-content:center;padding:8px 4px}
+  .editor-step .step-copy{display:none}
+  .editor-step .step-num{width:30px;height:30px}
+  .output-head{align-items:flex-start}
+  .output-actions{display:none}
+  .action-head span{display:none}
+}
+@media(min-width:1100px){
+  #view-create{max-width:1140px}
+  #view-create>.page-head,#view-create>.editor-stepper,#view-create>.form-section,#view-create>.action-panel{max-width:920px;margin-left:auto;margin-right:auto}
+  #view-create>.editor-stepper{margin-top:16px;margin-bottom:4px}
+  .review-layout{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .quality-panel{position:sticky;top:calc(var(--topbar-h) + 18px);max-height:calc(100vh - var(--topbar-h) - 36px);overflow:auto}
+  #article{min-height:560px}
+}
 
 </style>
 </head>
@@ -479,18 +524,27 @@ h4{margin:0;font-size:14px;line-height:1.35}
           <p class="eyebrow">Tulis Artikel</p>
           <h1>Tulis artikel.</h1>
           <p>Mula dengan teras. Tetapan, fakta dan sumber boleh dibuka bila perlu.</p>
+          <div class="editor-meta"><span class="status-badge draft" id="editorStatusMirror">Draft</span><span class="editor-title-preview" id="editorTitlePreview">Artikel tanpa tajuk</span><span class="meta" id="editorWordMirror">0 perkataan</span></div>
         </div>
         <button type="button" class="ghost" id="newBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Baharu</span></button>
       </div>
 
-      <section class="card form-section" aria-labelledby="coreTitle">
+
+      <nav class="editor-stepper" aria-label="Langkah menulis artikel">
+        <button type="button" class="editor-step active" data-editor-step="core"><span class="step-num">1</span><span class="step-copy"><span class="step-name">Teras</span><small>Topik dan gaya</small></span></button>
+        <button type="button" class="editor-step" data-editor-step="facts"><span class="step-num">2</span><span class="step-copy"><span class="step-name">Fakta</span><small>Sumber dan dakwaan</small></span></button>
+        <button type="button" class="editor-step" data-editor-step="generate"><span class="step-num">3</span><span class="step-copy"><span class="step-name">Jana</span><small>Hasil artikel</small></span></button>
+        <button type="button" class="editor-step" data-editor-step="review"><span class="step-num">4</span><span class="step-copy"><span class="step-name">Semak</span><small>Kualiti dan post</small></span></button>
+      </nav>
+
+      <section class="card form-section" id="coreSection" aria-labelledby="coreTitle">
         <div class="form-section-head">
           <span class="step-badge" aria-hidden="true">1</span>
           <div><h2 id="coreTitle">Teras Artikel</h2><p>Topik, fakta asas, kategori dan gaya.</p></div>
         </div>
         <div class="form-section-body stack">
-          <label>Tajuk atau topik<input id="topic" placeholder="Contoh: Kenapa Nokia jatuh walaupun pernah kuasai dunia"></label>
-          <label>Nota atau fakta<textarea id="notes" rows="5" placeholder="Tulis point penting, angka, tarikh, atau pengalaman sendiri."></textarea></label>
+          <label><span class="field-label-row">Tajuk atau topik <span class="field-count" id="topicCount">0 aksara</span></span><input id="topic" placeholder="Contoh: Kenapa Nokia jatuh walaupun pernah kuasai dunia"></label>
+          <label><span class="field-label-row">Nota atau fakta <span class="field-count" id="notesCount">0 aksara</span></span><textarea id="notes" rows="5" placeholder="Tulis point penting, angka, tarikh, atau pengalaman sendiri."></textarea></label>
           <div class="stack">
             <label>Kategori<select id="categorySelect"></select></label>
             <div class="category-hint" id="categoryHint"></div>
@@ -502,7 +556,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
         </div>
       </section>
 
-      <details class="card form-section">
+      <details class="card form-section" id="settingsSection">
         <summary>
           <span class="step-badge" aria-hidden="true">2</span>
           <span class="summary-copy"><h2>Tetapan Artikel</h2><p>Angle, audiens, tag, platform, panjang dan Hook.</p></span>
@@ -525,7 +579,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
       <details class="card form-section" id="sourcesSection">
         <summary>
           <span class="step-badge" aria-hidden="true">3</span>
-          <span class="summary-copy"><h2>Kad Fakta, Sumber &amp; Dakwaan</h2><p id="sourcesClaimsBadge">Kad Fakta belum dibuat · 0 sumber · 0 dakwaan</p></span>
+          <span class="summary-copy"><h2>Fakta, Sumber &amp; Dakwaan</h2><p id="sourcesClaimsBadge">Kad Fakta belum dibuat · 0 sumber · 0 dakwaan</p></span>
           <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="form-section-body stack">
@@ -560,19 +614,21 @@ h4{margin:0;font-size:14px;line-height:1.35}
       </details>
 
       <section class="card action-panel" aria-label="Tindakan artikel" aria-busy="false">
+        <div class="action-head"><b>Tindakan</b><span id="editorActionHint">Isi topik dahulu, kemudian jana artikel.</span></div>
         <div class="action-grid">
           <button type="button" class="primary" id="generateBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg><span>Jana artikel</span></button>
           <button type="button" class="ghost" id="factBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 5.8v5.4c0 4.6 2.9 7.8 7 9.8 4.1-2 7-5.2 7-9.8V5.8L12 3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Semak fakta</span></button>
           <button type="button" class="ghost" id="polishBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 4 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3L15 4Z"/><path d="m13 6 5 5"/><path d="M5 3v3M3.5 4.5h3M19 14v3M17.5 15.5h3"/></svg><span>Cantikkan</span></button>
           <button type="button" class="ghost" id="saveBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h12l4 4v14H5Z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg><span>Simpan</span></button>
         </div>
-        <p id="statusMsg" class="status" aria-live="polite"></p>
-        <p id="autosaveMsg" class="autosave-msg" aria-live="polite"></p>
+        <div class="action-status"><p id="statusMsg" class="status" aria-live="polite"></p><p id="autosaveMsg" class="autosave-msg" aria-live="polite"></p></div>
       </section>
 
-      <section class="card output-card" aria-label="Hasil artikel">
+      <div class="review-layout">
+      <section class="card output-card" id="outputSection" aria-label="Hasil artikel">
         <div class="output-head">
-          <div><h2>Hasil artikel</h2><p class="meta">Sunting dahulu sebelum Copy atau post.</p></div>
+          <div class="output-head-main"><span class="step-badge" aria-hidden="true">4</span><div><h2>Hasil dan semakan</h2><p class="meta">Sunting dahulu sebelum Copy atau post.</p></div></div>
+          <div class="output-actions"><button type="button" class="small" data-tool="factcheck">Semak fakta</button><button type="button" class="small" data-tool="polish">Cantikkan</button></div>
         </div>
         <div class="tabs-wrap" id="outputTabsWrap">
           <div class="tabs" id="outputTabs" role="tablist" aria-label="Format hasil artikel">
@@ -586,7 +642,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.27</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.28</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -600,6 +656,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
       </section>
 
       <details class="card quality-panel" id="qualityPanel" aria-label="Panel kualiti"></details>
+      </div>
     </section>
 
     <section id="view-idea" class="view" aria-label="Idea artikel">
@@ -915,7 +972,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.27";
+const APP_VERSION = "1.0.28";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -949,7 +1006,7 @@ let toastTimer = null;
 let dialogResolve = null;
 let dialogReturnFocus = null;
 let aiRunning = false;
-let qualityPanelOpen = false;
+let qualityPanelOpen = window.matchMedia("(min-width: 1100px)").matches;
 const expandedIdeaIds = new Set();
 const expandedCategoryGroups = new Set();
 let drafts = JSON.parse(localStorage.getItem("myartikel_drafts") || "[]");
@@ -2853,6 +2910,49 @@ document.addEventListener("click",e=>{
 });
 try{if(localStorage.getItem("myartikel_sidebar")==="collapsed")document.body.classList.add("sidebar-collapsed");}catch(e){}
 try{if($("sidebarAiStatus"))$("sidebarAiStatus").textContent=aiSelectionLabel();}catch(e){}
+
+function updateEditorProgress(){
+  const topic=$("topic")?.value.trim()||"";
+  const notes=$("notes")?.value.trim()||"";
+  const article=$("article")?.value.trim()||"";
+  const words=article?article.split(/\s+/).length:0;
+  const hasFacts=Boolean(($("sourceList")?.children.length||0)||($("claimList")?.children.length||0)||document.querySelectorAll('[data-fact-selected]:checked').length);
+  const qualityText=$("qualityPanel")?.textContent||"";
+  const done={core:topic.length>=8,facts:hasFacts,generate:article.length>0,review:qualityText.includes("Sedia post")};
+  const order=["core","facts","generate","review"];
+  const active=order.find(step=>!done[step])||"review";
+  document.querySelectorAll("[data-editor-step]").forEach(btn=>{
+    const step=btn.dataset.editorStep;
+    btn.classList.toggle("done",Boolean(done[step]));
+    btn.classList.toggle("active",step===active);
+    if(step===active)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
+  });
+  if($("topicCount"))$("topicCount").textContent=($("topic")?.value.length||0)+" aksara";
+  if($("notesCount"))$("notesCount").textContent=($("notes")?.value.length||0)+" aksara";
+  if($("editorTitlePreview"))$("editorTitlePreview").textContent=topic||"Artikel tanpa tajuk";
+  if($("editorWordMirror"))$("editorWordMirror").textContent=words+" perkataan";
+  const status=$("draftStatus")?.value||"Draft";
+  const mirror=$("editorStatusMirror");
+  if(mirror){mirror.textContent=status;mirror.className="status-badge "+status.toLowerCase().replace(/\s+/g,"-");}
+  if($("editorActionHint"))$("editorActionHint").textContent=!topic?"Isi topik dahulu, kemudian jana artikel.":!article?"Teras sudah ada. Jana artikel bila fakta cukup.":done.review?"Semakan utama lulus. Sedia untuk Copy atau post.":"Artikel sudah ada. Semak fakta dan kualiti sebelum post.";
+}
+document.addEventListener("click",e=>{
+  const stepBtn=e.target.closest("[data-editor-step]");
+  if(!stepBtn)return;
+  const step=stepBtn.dataset.editorStep;
+  const targetId={core:"coreSection",facts:"sourcesSection",generate:"outputSection",review:"qualityPanel"}[step];
+  if(step==="facts"&&$("sourcesSection"))$("sourcesSection").open=true;
+  if(step==="review"&&$("qualityPanel"))$("qualityPanel").open=true;
+  const target=$(targetId);
+  if(target)setTimeout(()=>target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}),40);
+  setTimeout(updateEditorProgress,80);
+});
+["input","change"].forEach(eventName=>document.addEventListener(eventName,e=>{
+  if(e.target.closest&&e.target.closest("#view-create"))setTimeout(updateEditorProgress,30);
+}));
+const editorProgressObserver=new MutationObserver(()=>setTimeout(updateEditorProgress,30));
+["qualityPanel","sourceList","claimList","factCardResult"].forEach(id=>{const el=$(id);if(el)editorProgressObserver.observe(el,{childList:true,subtree:true,characterData:true});});
+setTimeout(updateEditorProgress,120);
 initChoices(); bind(); newDraft({clearAutosave:false});
 const restoredAutosave=restoreAutosave();
 renderHome(); renderLibrary(); renderSettings(); renderAiUsage(); updateTabsFade();
