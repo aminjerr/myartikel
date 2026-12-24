@@ -6,7 +6,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000"
 ]);
 
-const WORKER_VERSION = "1.0.39";
+const WORKER_VERSION = "1.0.40";
 const MAX_REQUEST_BYTES = 512 * 1024;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 const DEFAULT_RATE_LIMIT = { max: 15, windowMs: 10 * 60 * 1000 };
@@ -589,8 +589,35 @@ function hasValidAccessToken(request, env) {
   }
   return diff === 0;
 }
+const MAX_PROVIDER_API_KEYS = 10;
+function splitApiKeys(value) {
+  return String(value || "").split(/[\s,;]+/).map(key => key.trim()).filter(Boolean);
+}
+function providerApiKeys(env, provider) {
+  const config = PROVIDER_CONFIG[provider];
+  if (!config) return [];
+  const secretNames = [config.secretName];
+  for (let index = 1; index <= MAX_PROVIDER_API_KEYS; index++) {
+    secretNames.push(`${config.secretName}_${index}`);
+  }
+  const keys = [];
+  for (const secretName of secretNames) {
+    for (const key of splitApiKeys(env?.[secretName])) {
+      if (!keys.includes(key)) keys.push(key);
+      if (keys.length >= MAX_PROVIDER_API_KEYS) return keys;
+    }
+  }
+  return keys;
+}
 function configuredServerProviders(env) {
-  return Object.keys(PROVIDER_CONFIG).filter(provider => String(env?.[PROVIDER_CONFIG[provider].secretName] || "").trim());
+  return Object.keys(PROVIDER_CONFIG).filter(provider => providerApiKeys(env, provider).length > 0);
+}
+function serverProviderKeyCounts(env) {
+  return Object.fromEntries(
+    Object.keys(PROVIDER_CONFIG)
+      .map(provider => [provider, providerApiKeys(env, provider).length])
+      .filter(([, count]) => count > 0)
+  );
 }
 function resolveAiConfig(request, env, body, origin) {
   if (body.mode === "byok") {
@@ -608,15 +635,15 @@ function resolveAiConfig(request, env, body, origin) {
   }
   const provider = cleanProvider(body.provider);
   const model = cleanModel(provider, body.model, { allowLegacyModelAlias: body.allowLegacyModelAlias === true });
-  let apiKey = "";
+  let apiKeys = [];
   if (mode === "server") {
     const secretName = PROVIDER_CONFIG[provider].secretName;
-    apiKey = String(env?.[secretName] || "").trim();
-    if (!apiKey) {
-      return { error: json({ ok:false, error:`Secret ${secretName} belum ada dalam Cloudflare untuk ${PROVIDER_CONFIG[provider].label}.` }, 503, origin) };
+    apiKeys = providerApiKeys(env, provider);
+    if (!apiKeys.length) {
+      return { error: json({ ok:false, error:`Secret ${secretName} belum ada dalam Cloudflare untuk ${PROVIDER_CONFIG[provider].label}. Untuk lebih satu akaun, guna ${secretName}_2, ${secretName}_3 dan seterusnya.` }, 503, origin) };
     }
   }
-  return { mode, provider, model, apiKey, defaultProfile: cleanDefaultProfile(body.defaultProfile) };
+  return { mode, provider, model, apiKey: apiKeys[0] || "", apiKeys, defaultProfile: cleanDefaultProfile(body.defaultProfile) };
 }
 function normalizeText(value) {
   return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -928,13 +955,39 @@ async function runOpenAICompatible(provider, apiKey, model, message, systemPromp
   throw new Error(`EcoRouter gagal untuk model ${model}. Semak API key bermula gw_, baki atau kuota EcoRouter, dan status model dalam dashboard EcoRouter. Detail: ${failures.join(" | ").slice(0, 1000)}`);
 }
 
-async function runProvider(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55, options = {}) {
-  return provider === "gemini"
-    ? runGemini(apiKey, model, message, systemPrompt, temperature, options)
-    : runOpenAICompatible(provider, apiKey, model, message, systemPrompt, temperature, options);
+function isProviderKeyFallbackError(error) {
+  const text = `${error?.detail || ""} ${error?.message || ""}`;
+  if ([401, 403, 429].includes(error?.status)) return true;
+  return /api key not valid|invalid api key|api_key_invalid|permission denied|unauthorized|forbidden|resource exhausted|quota|rate limit|too many requests|insufficient balance|insufficient quota|payment required|billing/i.test(text);
+}
+async function runProvider(provider, apiKeyOrKeys, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55, options = {}) {
+  const apiKeys = (Array.isArray(apiKeyOrKeys) ? apiKeyOrKeys : [apiKeyOrKeys])
+    .map(key => String(key || "").trim())
+    .filter(Boolean);
+  if (!apiKeys.length) throw new Error(`Secret ${PROVIDER_CONFIG[provider]?.secretName || "API_KEY"} belum ada dalam Cloudflare untuk ${providerLabel(provider)}.`);
+  let lastError = null;
+  for (let index = 0; index < apiKeys.length; index++) {
+    try {
+      const result = provider === "gemini"
+        ? await runGemini(apiKeys[index], model, message, systemPrompt, temperature, options)
+        : await runOpenAICompatible(provider, apiKeys[index], model, message, systemPrompt, temperature, options);
+      return { ...result, apiKeyIndex: index + 1, apiKeyCount: apiKeys.length };
+    } catch (error) {
+      lastError = error;
+      if (index >= apiKeys.length - 1 || !isProviderKeyFallbackError(error)) break;
+    }
+  }
+  if (apiKeys.length > 1 && isProviderKeyFallbackError(lastError)) {
+    const error = new Error(`Semua ${apiKeys.length} akaun ${providerLabel(provider)} gagal digunakan. Semak kuota, billing, dan kesahihan setiap API key. Detail terakhir: ${lastError?.message || "provider gagal jawab."}`);
+    error.status = lastError?.status;
+    error.detail = lastError?.detail || "";
+    error.model = lastError?.model || model;
+    throw error;
+  }
+  throw lastError || new Error(`${providerLabel(provider)} gagal jawab.`);
 }
 
-async function runCloudflareProvider(provider, apiKey, model, message, task = "generate", options = {}) {
+async function runCloudflareProvider(provider, apiKeys, model, message, task = "generate", options = {}) {
   const category = options.category || "";
   const platform = cleanPlatform(options.platform);
   const outputMode = cleanOutputMode(options.outputMode);
@@ -942,7 +995,7 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
   const firstPrompt = task === "polish"
     ? editorPromptFor(category, outputMode, platform, "polish")
     : systemPromptFor(category, task, outputMode, platform);
-  const firstResult = await runProvider(provider, apiKey, model, message, firstPrompt, temperatureForTask(task), {
+  const firstResult = await runProvider(provider, apiKeys, model, message, firstPrompt, temperatureForTask(task), {
     maxTokens,
     jsonMode: task === "factcard"
   });
@@ -953,14 +1006,16 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
       usage: firstResult.usage,
       model: firstResult.model || model,
       edited: task === "polish" && !!draft.trim(),
-      editorWarning: ""
+      editorWarning: "",
+      apiKeyIndex: firstResult.apiKeyIndex || 1,
+      apiKeyCount: firstResult.apiKeyCount || 1
     };
   }
 
   try {
     const editedResult = await runProvider(
       provider,
-      apiKey,
+      apiKeys,
       firstResult.model || model,
       `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
       editorPromptFor(category, outputMode, platform),
@@ -974,7 +1029,9 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
         usage: addUsage(firstResult.usage, editedResult.usage),
         model: firstResult.model || model,
         edited: false,
-        editorWarning: "Editor pass pulangkan teks kosong, jadi draft asal digunakan."
+        editorWarning: "Editor pass pulangkan teks kosong, jadi draft asal digunakan.",
+        apiKeyIndex: firstResult.apiKeyIndex || 1,
+        apiKeyCount: firstResult.apiKeyCount || 1
       };
     }
     return {
@@ -982,7 +1039,9 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
       usage: addUsage(firstResult.usage, editedResult.usage),
       model: editedResult.model || firstResult.model || model,
       edited: true,
-      editorWarning: ""
+      editorWarning: "",
+      apiKeyIndex: editedResult.apiKeyIndex || firstResult.apiKeyIndex || 1,
+      apiKeyCount: editedResult.apiKeyCount || firstResult.apiKeyCount || 1
     };
   } catch (error) {
     return {
@@ -990,7 +1049,9 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
       usage: firstResult.usage,
       model: firstResult.model || model,
       edited: false,
-      editorWarning: `Editor pass gagal, jadi draft asal digunakan. ${friendlyAiError(error)}`.slice(0, 500)
+      editorWarning: `Editor pass gagal, jadi draft asal digunakan. ${friendlyAiError(error)}`.slice(0, 500),
+      apiKeyIndex: firstResult.apiKeyIndex || 1,
+      apiKeyCount: firstResult.apiKeyCount || 1
     };
   }
 }
@@ -1362,9 +1423,9 @@ async function runIdeaModel(env, config, systemPrompt, message, temperature = 0.
       }
     }
   }
-  const result = await runProvider(config.provider, config.apiKey, config.model, message, systemPrompt, temperature, { maxTokens, jsonMode: options.jsonMode === true });
+  const result = await runProvider(config.provider, config.apiKeys || config.apiKey, config.model, message, systemPrompt, temperature, { maxTokens, jsonMode: options.jsonMode === true });
   if (!String(result.text || "").trim()) throw new Error("Provider AI jawab kosong.");
-  return { text: result.text, usage: result.usage, model: result.model || config.model, provider: config.provider };
+  return { text: result.text, usage: result.usage, model: result.model || config.model, provider: config.provider, apiKeyIndex: result.apiKeyIndex || 1, apiKeyCount: result.apiKeyCount || 1 };
 }
 async function handleIdeas(request, env, origin) {
   let body;
@@ -1543,6 +1604,7 @@ export default {
         accessProtected: accessTokenConfigured(env),
         authorized,
         serverProviders: authorized ? configuredServerProviders(env) : [],
+        serverProviderKeyCounts: authorized ? serverProviderKeyCounts(env) : {},
         defaultProfile: "jimat"
       };
       if (authorized) {
@@ -1610,6 +1672,8 @@ export default {
       let usage = normalizeUsage();
       let edited = false;
       let editorWarning = "";
+      let apiKeyIndex = 1;
+      let apiKeyCount = 1;
       if (mode === "default") {
         const result = await runDefault(env, message, task, {
           category,
@@ -1624,7 +1688,7 @@ export default {
         edited = result.edited === true;
         editorWarning = result.editorWarning || "";
       } else {
-        const result = await runCloudflareProvider(provider, aiConfig.apiKey, model, message, task, {
+        const result = await runCloudflareProvider(provider, aiConfig.apiKeys || aiConfig.apiKey, model, message, task, {
           category,
           platform,
           length,
@@ -1635,6 +1699,8 @@ export default {
         usage = result.usage;
         edited = result.edited === true;
         editorWarning = result.editorWarning || "";
+        apiKeyIndex = result.apiKeyIndex || 1;
+        apiKeyCount = result.apiKeyCount || 1;
       }
       if (!text.trim()) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
       const usedProvider = mode === "default" ? "workers-ai" : provider;
@@ -1647,7 +1713,9 @@ export default {
         model: usedModel,
         usage,
         edited,
-        editorWarning
+        editorWarning,
+        apiKeyIndex,
+        apiKeyCount
       }, 200, origin);
     } catch (error) {
       const quota = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma");

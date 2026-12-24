@@ -15,9 +15,11 @@ curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN"
 curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN" -H "X-MyArtikel-Access: $ACCESS_TOKEN"
 ```
 
-Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.39`.
+Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.40`.
 
 Semakan UI provider: letak hanya sebahagian secret provider dalam Cloudflare, buka Tetapan, dan tekan **Semak Worker AI**. Jangkaan: dropdown Penyedia AI labelkan provider yang ada secret sebagai `secret ada`, provider tanpa secret sebagai `tiada secret` dan disabled. Jika provider pilihan semasa tiada secret, MyArtikel tukar automatik kepada provider pertama yang ada secret dan simpan pilihan itu. Jika kod akses belum sah, senarai provider tidak dikunci kerana status secret disembunyikan.
+
+Semakan 3 akaun Gemini: letak `GEMINI_API_KEY` untuk akaun pertama, `GEMINI_API_KEY_2` untuk akaun kedua, dan `GEMINI_API_KEY_3` untuk akaun ketiga. Jangkaan health authorized ada `serverProviders` mengandungi `gemini` sekali sahaja dan `serverProviderKeyCounts.gemini` ialah `3`. Dropdown papar `Gemini AI · 3 akaun · secret ada`. Worker cuba akaun pertama dulu; jika akaun itu kena kuota, rate limit, atau API key tidak sah, Worker cuba akaun kedua dan ketiga dalam request yang sama. Hasil jana papar akaun yang berjaya, contohnya `akaun 2/3`. Nama secret yang sama tidak boleh diulang dalam Cloudflare; akaun tambahan mesti guna suffix `_2`, `_3` dan seterusnya sehingga `_10`.
 
 ## 1. cleanContextValue + generate Haiwan selain kes lama
 
