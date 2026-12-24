@@ -1,8 +1,8 @@
-# MyArtikel Writing Rules v3.1
+# MyArtikel Writing Rules v3.2
 
 Rules ini untuk artikel Bahasa Melayu Malaysia di Threads dan Facebook. Matlamat dia bukan ayat nampak cantik saja. Artikel mesti ada angle jelas, fakta terkawal, rentak sedap dibaca atas phone, dan penutup yang rasa berbaloi.
 
-Versi ini selaraskan rules dengan prompt Worker: hierarki keputusan yang sama, kategori generik untuk semua kategori utama, mod draft lawan sedia post, voice Threads yang bunyi macam orang tengah post dan sembang, dan pilihan kata natural Malaysia tanpa melabel perkataan Bahasa Melayu yang sah sebagai salah secara mutlak. Lapisan anti AI slop kekal: struktur jangan terlalu seragam, ayat jangan semua sama panjang, dan detail spesifik mesti datang daripada fakta sebenar, bukan hiasan rekaan.
+Versi ini selaraskan rules dengan prompt Worker: hierarki keputusan yang sama, kategori generik untuk semua kategori utama, mod draft lawan sedia post, voice Threads yang bunyi macam orang tengah post dan sembang, arahan polish Threads yang kekalkan fakta serta angle asal, dan pilihan kata natural Malaysia tanpa melabel perkataan Bahasa Melayu yang sah sebagai salah secara mutlak. Lapisan anti AI slop kekal: struktur jangan terlalu seragam, ayat jangan semua sama panjang, dan detail spesifik mesti datang daripada fakta sebenar, bukan hiasan rekaan.
 
 ## 1. Prinsip utama
 
@@ -455,6 +455,18 @@ Untuk tugas **Polish**:
 - Buang filler, ayat berulang, dan frasa klise.
 - Return artikel yang sudah dipolish sahaja.
 
+Untuk **Polish Threads dan Kedua-dua**, tambah arahan khusus ini:
+
+- Tulis semula draft supaya bunyi macam orang sebenar tengah kongsi pemerhatian atau cerita menarik. Bahasa Melayu harian natural, yakin, dan engaging, tetapi jangan terlebih semangat sampai bunyi iklan.
+- Baris pertama mesti conversational hook, bukan tajuk artikel atau headline umum. Buat pembaca ingin sambung baca tanpa clickbait atau claim melampau.
+- Satu perenggan satu beat. Perenggan pendek dan senang baca. Panjang ayat berubah secara natural. Transition ringan hanya bila memang bantu flow.
+- Buang transition formal berulang, intro yang tak perlu, filler, dan penerangan berulang. Jangan paksa slang dalam setiap ayat.
+- Kekalkan fakta yang disokong, nama, tarikh, angka, dan konteks penting asal. Jangan tambah fakta, statistik, anekdot, atau pengalaman personal baharu.
+- Dakwaan belum sah jangan tukar jadi fakta pasti. Maksud asal jangan diubah semata-mata untuk nampak lebih dramatik.
+- Penutup mesti insight spesifik, payoff memuaskan, atau soalan relevan. Elak moral umum dan engagement bait. Jika penutup asal sudah kuat, jangan paksa soalan.
+- Baiki voice, readability, flow, dan struktur ayat. Jangan panjangkan draft pendek tanpa perlu. Kekalkan topik, angle, dan mesej asal.
+- Hasil mesti rasa macam post Threads yang dipolish manusia, bukan artikel AI. Return artikel yang sudah dipolish sahaja.
+
 Untuk tugas **Factcheck**:
 
 - Semak dakwaan penting satu demi satu.
@@ -499,12 +511,13 @@ Model mesti semak dalam diam:
 26. Perenggan Threads satu beat, fragment tidak terlebih, dan transition ringan tidak diulang sampai jadi corak?
 27. Ada pengalaman personal, scene, atau detail konkrit yang direka untuk nampak macam suara manusia?
 28. Penutup bagi payoff, callback, implikasi spesifik, atau soalan spesifik, bukan moral umum dan bukan soalan engagement kosong?
+29. Untuk polish Threads, topik, angle, mesej, fakta, dan konteks asal kekal, draft pendek tidak dipanjangkan tanpa perlu, dan soalan penutup tidak dipaksa jika ending asal sudah kuat?
 
 Kalau mana-mana jawapan tidak lepas, betulkan sebelum output.
 
 ## 12. Versi ringkas untuk prompt
 
-Teks dalam blok ini ialah `SYSTEM_PROMPT` teras yang sama dalam `worker.js`. Worker kemudian tambah peraturan kategori daripada `CATEGORY_SYSTEM_RULES`, peraturan voice platform daripada `PLATFORM_VOICE_RULES`, dan mod output daripada `OUTPUT_MODE_RULES`. Untuk semakan editor, Worker guna `EDITOR_PROMPT`, `CATEGORY_EDITOR_RULES`, dan `PLATFORM_VOICE_RULES` yang sama. Tugas factcheck guna `FACTCHECK_SYSTEM_PROMPT` berasingan dengan hierarki yang sama, ditambah peraturan kategori dan voice platform untuk audit.
+Teks dalam blok ini ialah `SYSTEM_PROMPT` teras yang sama dalam `worker.js`. Worker kemudian tambah peraturan kategori daripada `CATEGORY_SYSTEM_RULES`, peraturan voice platform daripada `PLATFORM_VOICE_RULES`, dan mod output daripada `OUTPUT_MODE_RULES`. Untuk semakan editor, Worker guna `EDITOR_PROMPT`, `CATEGORY_EDITOR_RULES`, dan `PLATFORM_VOICE_RULES` yang sama. Untuk task polish Threads dan Kedua-dua, Worker tambah `THREADS_POLISH_RULES`. Tugas factcheck guna `FACTCHECK_SYSTEM_PROMPT` berasingan dengan hierarki yang sama, ditambah peraturan kategori dan voice platform untuk audit.
 
 ```text
 Kau ialah enjin penulisan MyArtikel.

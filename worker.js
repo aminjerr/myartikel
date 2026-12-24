@@ -6,7 +6,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000"
 ]);
 
-const WORKER_VERSION = "1.0.37";
+const WORKER_VERSION = "1.0.38";
 const MAX_REQUEST_BYTES = 512 * 1024;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 const DEFAULT_RATE_LIMIT = { max: 15, windowMs: 10 * 60 * 1000 };
@@ -170,6 +170,18 @@ const PLATFORM_VOICE_RULES = {
 - Penutup payoff pendek, callback, implikasi spesifik, atau soalan spesifik bila memang ada ruang bincang. Jangan moral umum atau ringkasan kosong.
 - Format ringan: bullet sikit saja, tiada bold, markdown, heading, nombor post, emoji bullet, atau longgokan hashtag kecuali user minta.`
 };
+
+const THREADS_POLISH_RULES = `ARAHAN POLISH THREADS:
+- Tulis semula draft yang diberi menjadi penulisan Threads yang natural dan conversational. Bunyi macam orang sebenar tengah kongsi pemerhatian atau cerita menarik.
+- Guna Bahasa Melayu harian yang natural. Yakin dan engaging, tetapi jangan terlebih semangat sampai bunyi iklan atau artificial enthusiasm.
+- Baris pertama mesti conversational hook. Jangan guna tajuk artikel atau headline umum. Buat pembaca ingin sambung baca tanpa clickbait atau claim melampau.
+- Satu perenggan satu beat utama. Perenggan pendek dan senang baca. Panjang ayat berubah secara natural. Transition ringan hanya bila memang bantu flow.
+- Buang transition formal berulang seperti Selain itu, Tambahan pula, Walau bagaimanapun, dan Kesimpulannya. Buang intro yang tak perlu, filler, dan penerangan berulang. Jangan paksa slang dalam setiap ayat.
+- Kekalkan semua fakta yang disokong, nama, tarikh, angka, dan konteks penting asal. Jangan tambah fakta, statistik, anekdot, atau pengalaman personal baharu.
+- Dakwaan yang belum sah jangan tukar jadi fakta yang sudah pasti. Maksud asal jangan diubah semata-mata untuk nampak lebih dramatik.
+- Penutup mesti insight spesifik, payoff yang memuaskan, atau soalan yang relevan. Elak moral umum dan engagement bait. Jika penutup asal sudah kuat, jangan paksa soalan.
+- Sempadan edit: baiki voice, readability, flow, dan struktur ayat. Jangan panjangkan draft pendek tanpa perlu. Kekalkan topik, angle, dan mesej asal.
+- Hasil mesti rasa macam post Threads yang dipolish manusia, bukan artikel AI. Return artikel yang sudah dipolish sahaja.`;
 
 const FACT_CARD_SYSTEM_PROMPT = `Kau ialah enjin Kad Fakta MyArtikel. Tugas kau hanya asingkan maklumat daripada teks sumber yang diberi pengguna.
 
@@ -385,10 +397,11 @@ function systemPromptFor(category, task = "generate", outputMode = "draft", plat
   rules.push(OUTPUT_MODE_RULES[cleanOutputMode(outputMode)]);
   return rules.join("\n\n");
 }
-function editorPromptFor(category, outputMode = "draft", platform = "Kedua-dua") {
+function editorPromptFor(category, outputMode = "draft", platform = "Kedua-dua", task = "generate") {
   const rules = [EDITOR_PROMPT];
   if (CATEGORY_EDITOR_RULES[category]) rules.push(CATEGORY_EDITOR_RULES[category]);
   rules.push(platformVoiceRulesFor(platform));
+  if (task === "polish" && cleanPlatform(platform) !== "Facebook") rules.push(THREADS_POLISH_RULES);
   rules.push(OUTPUT_MODE_RULES[cleanOutputMode(outputMode)]);
   return rules.join("\n\n");
 }
@@ -685,7 +698,7 @@ async function runDefault(env, message, task = "generate", options = {}) {
   const maxTokens = maxTokensForTask(task, options.length);
   const temperature = temperatureForTask(task);
   const firstPrompt = task === "polish"
-    ? editorPromptFor(category, outputMode, platform)
+    ? editorPromptFor(category, outputMode, platform, "polish")
     : systemPromptFor(category, task, outputMode, platform);
 
   let model = plan.first;
@@ -927,7 +940,7 @@ async function runCloudflareProvider(provider, apiKey, model, message, task = "g
   const outputMode = cleanOutputMode(options.outputMode);
   const maxTokens = maxTokensForTask(task, options.length);
   const firstPrompt = task === "polish"
-    ? editorPromptFor(category, outputMode, platform)
+    ? editorPromptFor(category, outputMode, platform, "polish")
     : systemPromptFor(category, task, outputMode, platform);
   const firstResult = await runProvider(provider, apiKey, model, message, firstPrompt, temperatureForTask(task), {
     maxTokens,

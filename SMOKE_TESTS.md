@@ -15,7 +15,7 @@ curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN"
 curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN" -H "X-MyArtikel-Access: $ACCESS_TOKEN"
 ```
 
-Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.37`.
+Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.38`.
 
 ## 1. cleanContextValue + generate Haiwan selain kes lama
 
@@ -150,7 +150,7 @@ curl -s "$WORKER_URL/ai" \
 JSON
 ```
 
-Jangkaan: fakta Nokia, Apple, Android, hardware, apps, dan ekosistem kekal. Baris pertama ditukar jadi opening line sembang, bukan tajuk artikel. Transition formal berulang dan moral umum dibuang. Tiada anekdot atau pengalaman personal baharu ditambah.
+Jangkaan: fakta Nokia, Apple, Android, hardware, apps, dan ekosistem kekal. Topik, angle, dan mesej asal tidak berubah. Baris pertama ditukar jadi conversational hook, bukan tajuk artikel. Transition formal berulang dan moral umum dibuang. Tiada fakta, statistik, anekdot, atau pengalaman personal baharu ditambah. Draft tidak dipanjangkan tanpa perlu, dan soalan penutup tidak dipaksa jika payoff sudah kuat.
 
 ## 8. Generate Facebook voice
 
