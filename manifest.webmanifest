@@ -1,10 +1,23 @@
 {
   "name": "MyArtikel",
   "short_name": "MyArtikel",
+  "id": "./",
+  "description": "Tulis, semak dan sediakan artikel Threads dan Facebook dengan bantuan AI.",
+  "lang": "ms",
+  "dir": "ltr",
   "start_url": ".",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#f7f8fa",
   "theme_color": "#f7f8fa",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icon.svg",

@@ -512,6 +512,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body *{touch-action:pan-x pan-y}
 button,input,select,textarea,a,summary{touch-action:manipulation}
 
+
+/* Phase 6 final polish */
+*{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent-soft);color:var(--text)}
+
 </style>
 </head>
 <body data-theme="unisex">
@@ -723,7 +728,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.32</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.33</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -1067,7 +1072,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.32";
+const APP_VERSION = "1.0.33";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -3055,7 +3060,6 @@ setTimeout(updateEditorProgress,120);
 function updatePhase5Mirrors(){
   const activeTag=document.querySelector(".idea-chip.active")?.textContent.trim();
   if($("ideaTagMirror"))$("ideaTagMirror").textContent="Tag: "+(activeTag||"Semua");
-  if($("ideaCountMirror"))$("ideaCountMirror").textContent=$("ideaCount")?.textContent||"0 idea";
   if($("settingsAiMirror"))$("settingsAiMirror").textContent=$("aiStatus")?.textContent||"Menyemak enjin";
   if($("settingsWorkerMirror"))$("settingsWorkerMirror").textContent=$("workerHealthStatus")?.textContent||"Belum disemak";
   if($("settingsDefaultMirror"))$("settingsDefaultMirror").textContent=[$("defaultCategory")?.value,$("defaultStyle")?.value,$("defaultPlatform")?.value,$("defaultLength")?.value].filter(Boolean).join(" · ")||"Memuatkan pilihan";
@@ -3076,7 +3080,6 @@ const phase5Observer=new MutationObserver(()=>setTimeout(updatePhase5Mirrors,40)
 if(window.matchMedia("(min-width: 1024px)").matches){const custom=document.querySelector(".idea-custom-panel");if(custom)custom.open=true;}
 setTimeout(updatePhase5Mirrors,160);
 if(window.matchMedia("(pointer: coarse)").matches){
-  document.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
   document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
   document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 }
