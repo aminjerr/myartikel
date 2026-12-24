@@ -29,6 +29,14 @@ WRITING_RULES.md
 - Quality Panel asingkan tajuk daripada hook dan semak frasa filler kesihatan yang generik.
 - 56 kategori dalam 8 kumpulan: Ilmu & Dunia, Malaysia & Masyarakat, Teknologi & Digital, Kenderaan & Pergerakan, Alam & Kesihatan, Duit, Kerja & Hidup, Keluarga & Diri, dan Hiburan & Kreatif.
 - Setiap kategori ada checklist fakta dan risiko sendiri. Home ada carian kategori, manakala skrin Buat Artikel guna dropdown berkumpulan dan hint checklist.
-- BYOK menyokong Gemini, Meta, Groq, EcoRouter, OpenRouter, DeepSeek, dan OpenAI. EcoRouter guna `https://api.ecorouter.top/v1/chat/completions`, model kosong `auto`, dan API key pengguna sendiri.
-- Model dan API key disimpan berasingan ikut provider.
-- Versi 1.0.19 papar kotak token bawah Hasil artikel dan butang Semak Worker AI dalam Tetapan. Selepas AI siap, metadata provider, model, jumlah token, pecahan input/output dan bilangan call dipapar jika provider melaporkan usage. Metadata tidak dimasukkan ke dalam artikel atau hasil Copy.
+- Versi 1.0.20: semua API key provider diurus sepenuhnya melalui **Cloudflare Worker Secrets** (`Settings → Variables and Secrets`), tiada lagi input atau simpanan API key dalam browser.
+- Senarai nama Secret (isi mana yang nak guna sahaja):
+  - `GEMINI_API_KEY` (pilihan model: `GEMINI_MODEL`)
+  - `META_API_KEY` (pilihan model: `META_MODEL`)
+  - `GROQ_API_KEY` (pilihan model: `GROQ_MODEL`)
+  - `ECOROUTER_API_KEY` (pilihan model: `ECOROUTER_MODEL`)
+  - `OPENROUTER_API_KEY` (pilihan model: `OPENROUTER_MODEL`)
+  - `DEEPSEEK_API_KEY` (pilihan model: `DEEPSEEK_MODEL`)
+  - `OPENAI_API_KEY` (pilihan model: `OPENAI_MODEL`)
+- Endpoint `/health` hanya pulangkan senarai nama provider yang aktif (`configuredProviders`), tidak pernah dedahkan nilai secret.
+- Kotak token bawah Hasil artikel dan butang Semak Worker AI dalam Tetapan memaparkan versi Worker serta status Secrets aktif. Metadata tidak dimasukkan ke dalam artikel atau hasil Copy.
