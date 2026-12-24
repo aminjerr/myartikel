@@ -15,7 +15,9 @@ curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN"
 curl -s "$WORKER_URL/health" -H "Origin: $ORIGIN" -H "X-MyArtikel-Access: $ACCESS_TOKEN"
 ```
 
-Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.38`.
+Jangkaan: respons pertama tiada `version`, `serverSecretNames`, `model`, `economyModel`, dan `qualityModel`. Respons kedua ada medan tersebut jika kod akses sah, dan `version` ialah `1.0.39`.
+
+Semakan UI provider: letak hanya sebahagian secret provider dalam Cloudflare, buka Tetapan, dan tekan **Semak Worker AI**. Jangkaan: dropdown Penyedia AI labelkan provider yang ada secret sebagai `secret ada`, provider tanpa secret sebagai `tiada secret` dan disabled. Jika provider pilihan semasa tiada secret, MyArtikel tukar automatik kepada provider pertama yang ada secret dan simpan pilihan itu. Jika kod akses belum sah, senarai provider tidak dikunci kerana status secret disembunyikan.
 
 ## 1. cleanContextValue + generate Haiwan selain kes lama
 

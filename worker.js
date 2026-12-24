@@ -6,7 +6,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000"
 ]);
 
-const WORKER_VERSION = "1.0.38";
+const WORKER_VERSION = "1.0.39";
 const MAX_REQUEST_BYTES = 512 * 1024;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 const DEFAULT_RATE_LIMIT = { max: 15, windowMs: 10 * 60 * 1000 };

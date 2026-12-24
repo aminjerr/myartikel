@@ -773,7 +773,7 @@ button,input,select,textarea,a,summary{touch-action:manipulation}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Salin</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.38</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.39</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -1122,7 +1122,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","karena","memungkinkan","berbagai","penelitian","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.38";
+const APP_VERSION = "1.0.39";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -1219,6 +1219,53 @@ const MODEL_OPTIONS = {
 let lastAiUsage=null;
 let aiSettingsRendered=false;
 let aiSettingsSaveTimer=null;
+const PROVIDER_OPTION_LABELS={
+  gemini:"Gemini AI (kuota percuma)",
+  meta:"Meta AI (Ember murah)",
+  groq:"Groq (pelan percuma)",
+  ecorouter:"EcoRouter (pilih model)",
+  openrouter:"OpenRouter (model percuma)",
+  deepseek:"DeepSeek (V4 Pro)",
+  openai:"OpenAI"
+};
+let configuredServerProviders=null;
+function applyConfiguredServerProviders(providers,authorized){
+  const select=$("provider");
+  if(!select)return {changed:false,configured:[]};
+  if(!authorized){
+    configuredServerProviders=null;
+    [...select.options].forEach(option=>{
+      option.disabled=false;
+      option.textContent=PROVIDER_OPTION_LABELS[option.value]||option.textContent;
+    });
+    return {changed:false,configured:[]};
+  }
+  const configured=Object.keys(PROVIDERS).filter(provider=>Array.isArray(providers)&&providers.includes(provider));
+  configuredServerProviders=configured;
+  [...select.options].forEach(option=>{
+    const available=configured.includes(option.value);
+    option.disabled=!available;
+    option.textContent=(PROVIDER_OPTION_LABELS[option.value]||PROVIDERS[option.value]?.label||option.value)+(available?" · secret ada":" · tiada secret");
+  });
+  const selected=PROVIDERS[select.value]?select.value:(PROVIDERS[settings.provider]?settings.provider:"gemini");
+  if(configured.length&&!configured.includes(selected)){
+    const next=configured[0];
+    if(aiSettingsRendered)stashProviderInputs();
+    select.value=next;
+    if(aiSettingsRendered){
+      loadProviderInputs(next);
+      syncAiMode();
+      autoSaveAiSettings();
+    }else{
+      currentProvider=next;
+      settings={...settings,provider:next,model:providerModel(next)||PROVIDERS[next].model};
+      saveAll();
+    }
+    return {changed:true,from:selected,to:next,configured};
+  }
+  if(aiSettingsRendered)syncAiMode();
+  return {changed:false,configured};
+}
 function aiAccessToken(useInput=false){
   if((useInput||aiSettingsRendered)&&$("accessToken"))return $("accessToken").value.trim();
   return String(settings.accessToken||"").trim();
@@ -1291,10 +1338,12 @@ async function checkWorkerHealth(){
     const accessNote=data.accessProtected?(data.authorized?"kod akses diterima":"kod akses belum sah"):"APP_ACCESS_TOKEN belum ditetapkan";
     const configuredProviders=Array.isArray(data.serverProviders)?data.serverProviders:[];
     const configured=configuredProviders.map(provider=>data.providerLabels?.[provider]||PROVIDERS[provider]?.label||provider);
+    const providerAutofill=applyConfiguredServerProviders(configuredProviders,!!data.authorized);
     const selection=currentAiSelection();
     const selectedNote=selection.mode==="server"?(data.authorized?(configuredProviders.includes(selection.provider)?PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih dan secret ada":PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih tetapi secret "+PROVIDERS[selection.provider].secretName+" belum dikesan"):PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih"):"AI asal dipilih";
     const serverNote=data.authorized?(configured.length?"API Cloudflare: "+configured.join(", "):"API Cloudflare: belum ada provider secret"):"API Cloudflare disembunyikan sehingga kod akses sah";
-    status.textContent="Frontend v"+APP_VERSION+" · "+workerNote+" · "+accessNote+" · "+selectedNote+" · "+serverNote+".";
+    const autofillNote=providerAutofill.changed?"Penyedia ditukar automatik kepada "+PROVIDERS[providerAutofill.to].label+" sebab secret "+PROVIDERS[providerAutofill.from].label+" belum ada":"";
+    status.textContent="Frontend v"+APP_VERSION+" · "+workerNote+" · "+accessNote+" · "+selectedNote+(autofillNote?" · "+autofillNote:"")+" · "+serverNote+".";
   }catch(error){
     status.textContent="Frontend v"+APP_VERSION+" · Worker AI tidak dapat disemak: "+(error.message||"ralat rangkaian");
   }finally{
@@ -2941,7 +2990,8 @@ function syncAiMode(){
   const selectedModel=normalizeProviderModel(provider,provider===currentProvider?selectedModelValue():providerModel(provider));
   $("aiStatus").textContent=mode==="server"?`API Cloudflare · ${PROVIDERS[provider].label} · ${selectedModel}`:(isAiEndpointPlaceholder()?"Mode tempatan":`AI asal · ${$("defaultAiProfile").value==="kualiti"?"Kualiti 70B":"Jimat kuota"}`);
   $("model").placeholder=PROVIDERS[provider].model;
-  $("providerHint").textContent=mode==="server"?`Secret: ${PROVIDERS[provider].secretName}. ${PROVIDERS[provider].hint}`:PROVIDERS[provider].hint;
+  const secretState=Array.isArray(configuredServerProviders)?(configuredServerProviders.includes(provider)?"Secret dikesan dalam Cloudflare.":"Secret belum dikesan dalam Cloudflare."):"";
+  $("providerHint").textContent=mode==="server"?`Secret: ${PROVIDERS[provider].secretName}. ${secretState} ${PROVIDERS[provider].hint}`:PROVIDERS[provider].hint;
 }
 function saveSettings(){
   stashProviderInputs();
