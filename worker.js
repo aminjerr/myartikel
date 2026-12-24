@@ -999,7 +999,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.18", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.19", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname === "/ideas") {

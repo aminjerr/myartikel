@@ -31,4 +31,4 @@ WRITING_RULES.md
 - Setiap kategori ada checklist fakta dan risiko sendiri. Home ada carian kategori, manakala skrin Buat Artikel guna dropdown berkumpulan dan hint checklist.
 - BYOK menyokong Gemini, Meta, Groq, EcoRouter, OpenRouter, DeepSeek, dan OpenAI. EcoRouter guna `https://api.ecorouter.top/v1/chat/completions`, model kosong `auto`, dan API key pengguna sendiri.
 - Model dan API key disimpan berasingan ikut provider.
-- Selepas AI siap, MyArtikel papar provider, model, jumlah token, pecahan input/output dan bilangan call AI jika provider melaporkan usage. Metadata ini tidak dimasukkan ke dalam artikel atau hasil Copy.
+- Versi 1.0.19 papar kotak token bawah Hasil artikel dan butang Semak Worker AI dalam Tetapan. Selepas AI siap, metadata provider, model, jumlah token, pecahan input/output dan bilangan call dipapar jika provider melaporkan usage. Metadata tidak dimasukkan ke dalam artikel atau hasil Copy.
