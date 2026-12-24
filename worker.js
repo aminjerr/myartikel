@@ -217,8 +217,9 @@ function editorPromptFor(category) {
 }
 
 function corsHeaders(origin) {
+  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://aminjerr.github.io";
   return {
-    "Access-Control-Allow-Origin": origin || "https://aminjerr.github.io",
+    "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
@@ -274,7 +275,8 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = UPSTREAM_TIME
 function cleanContextValue(body, message, field, label) {
   const value = body?.context?.[field];
   if (typeof value === "string" && value.trim()) return value.trim().slice(0, 100);
-  const match = String(message || "").match(new RegExp(`(?:^|\n)${label}:\s*([^\n]+)`));
+  const safeLabel = String(label || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = String(message || "").match(new RegExp(`(?:^|\\n)${safeLabel}:\\s*([^\\n]+)`));
   return match ? match[1].trim().slice(0, 100) : "";
 }
 function checkDefaultRateLimit(request, origin) {
@@ -390,8 +392,18 @@ async function runWorkersModel(env, model, systemPrompt, message, maxTokens = 16
     max_tokens: maxTokens,
     temperature
   });
+  const choiceContent = result?.choices?.[0]?.message?.content;
+  const text = typeof result?.response === "string"
+    ? result.response
+    : typeof result?.result?.response === "string"
+      ? result.result.response
+      : Array.isArray(choiceContent)
+        ? choiceContent.map(part => part?.text || part?.content || "").join("")
+        : typeof choiceContent === "string"
+          ? choiceContent
+          : "";
   return {
-    text: result.response || result.result?.response || "",
+    text,
     usage: usageFromResponse(result)
   };
 }
@@ -443,6 +455,7 @@ async function runDefault(env, message, task = "generate", options = {}) {
       usage: addUsage(firstResult.usage, editedResult.usage)
     };
   } catch (error) {
+    console.error(JSON.stringify({ event: "workers_editor_fallback", model: plan.editor, error: String(error?.message || error) }));
     return { text: draft, model, usage: firstResult.usage };
   }
 }
@@ -523,6 +536,7 @@ async function runByok(provider, apiKey, model, message, task = "generate", opti
       model: editedResult.model || firstResult.model || model
     };
   } catch (error) {
+    console.error(JSON.stringify({ event: "byok_editor_fallback", provider, model, error: String(error?.message || error) }));
     return { text: draft, usage: firstResult.usage, model: firstResult.model || model };
   }
 }
@@ -564,11 +578,11 @@ function decodeXmlEntities(value) {
   return String(value || "")
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
       const code = parseInt(hex, 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
     })
     .replace(/&#(\d+);/g, (_, dec) => {
       const code = parseInt(dec, 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
     })
     .replace(/&nbsp;/gi, " ")
     .replace(/&quot;/gi, '"')
@@ -911,6 +925,7 @@ async function handleIdeas(request, env, origin) {
         if (!ideas.length) throw new Error("AI tidak pulangkan idea yang boleh dipadankan dengan RSS.");
         aiCurated = true;
       } catch (error) {
+        console.error(JSON.stringify({ event: "idea_curation_fallback", mode, provider: usedProvider, model: usedModel, error: String(error?.message || error) }));
         ideas = candidates.slice(0, IDEA_MAX_IDEAS).map(candidate => fallbackIdeaFromCandidate(candidate, selectedTag));
         aiCurated = false;
         warning = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma") ? `${workersAiQuotaMessage()} Senarai RSS asal dipaparkan.` : "AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.";
@@ -1033,6 +1048,8 @@ export default {
       if (!checkDefaultRateLimit(request, origin)) {
         return json({ ok:false, error:"Terlalu banyak permintaan AI Default. Cuba lagi kemudian atau guna BYOK." }, 429, origin);
       }
+    } else if (!PROVIDER_CONFIG[body.provider]) {
+      return json({ ok:false, error:"Provider BYOK tidak sah." }, 400, origin);
     }
     const provider = cleanProvider(body.provider);
     const model = cleanModel(provider, body.model);
