@@ -8,7 +8,7 @@ const ALLOWED_ORIGINS = new Set([
 
 const MAX_REQUEST_BYTES = 512 * 1024;
 const UPSTREAM_TIMEOUT_MS = 60_000;
-const DEFAULT_RATE_LIMIT = { max: 30, windowMs: 10 * 60 * 1000 };
+const DEFAULT_RATE_LIMIT = { max: 15, windowMs: 10 * 60 * 1000 };
 const defaultRateBuckets = new Map();
 
 const SYSTEM_PROMPT = `Kau ialah enjin penulisan MyArtikel.
@@ -71,8 +71,29 @@ PERATURAN KETAT:
 FORMAT JSON TEPAT:
 {"groups":{"fakta_dilaporkan":["Item fakta"],"dakwaan_pihak":["Pihak X mendakwa ..."],"nama_tarikh_nombor":["Nama atau angka dengan konteks"],"belum_jelas":["Perkara belum jelas"]}}`;
 
-const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const QUALITY_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const ECONOMY_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const DEFAULT_MODEL = ECONOMY_MODEL;
+const FALLBACK_MODEL = QUALITY_MODEL;
+
+function isWorkersAiQuotaError(error) {
+  const message = String(error?.message || error || "").toLowerCase();
+  return message.includes("4006") || message.includes("daily free allocation") || (message.includes("neurons") && message.includes("used up"));
+}
+function workersAiQuotaMessage() {
+  return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
+}
+function friendlyAiError(error) {
+  return isWorkersAiQuotaError(error) ? workersAiQuotaMessage() : (error?.message || "Enjin AI gagal.");
+}
+function cleanDefaultProfile(value) {
+  return value === "kualiti" ? "kualiti" : "jimat";
+}
+function workersModelPlan(task, length, profile) {
+  if (cleanDefaultProfile(profile) === "kualiti") return { first: QUALITY_MODEL, editor: QUALITY_MODEL };
+  if (task === "generate" && length === "Panjang") return { first: QUALITY_MODEL, editor: ECONOMY_MODEL };
+  return { first: ECONOMY_MODEL, editor: ECONOMY_MODEL };
+}
 
 const IDEA_TAG_CATEGORIES = {
   "Hiburan": "Hiburan & Selebriti",
@@ -276,9 +297,10 @@ function checkDefaultRateLimit(request, origin) {
   return true;
 }
 const PROVIDER_CONFIG = {
-  gemini: { label: "Gemini", model: "gemini-2.5-flash" },
-  meta: { label: "Meta", model: "muse-ember-1.1", url: "https://api.meta.ai/v1/chat/completions" },
+  gemini: { label: "Gemini AI", model: "gemini-2.5-flash" },
+  meta: { label: "Meta AI", model: "muse-ember-1.1", url: "https://api.meta.ai/v1/chat/completions" },
   groq: { label: "Groq", model: "openai/gpt-oss-120b", url: "https://api.groq.com/openai/v1/chat/completions" },
+  ecorouter: { label: "EcoRouter", model: "auto", url: "https://api.ecorouter.top/v1/chat/completions" },
   openrouter: { label: "OpenRouter", model: "openrouter/free", url: "https://openrouter.ai/api/v1/chat/completions" },
   deepseek: { label: "DeepSeek", model: "deepseek-flash", url: "https://api.deepseek.com/chat/completions" },
   openai: { label: "OpenAI", model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions" }
@@ -290,6 +312,37 @@ function cleanModel(provider, model) {
   const value = String(model || "").trim().slice(0, 200);
   if (value) return value;
   return PROVIDER_CONFIG[cleanProvider(provider)].model;
+}
+function providerLabel(provider) {
+  if (provider === "workers-ai") return "Cloudflare Workers AI";
+  return PROVIDER_CONFIG[provider]?.label || provider || "AI";
+}
+function cleanTokenCount(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? Math.round(number) : 0;
+}
+function normalizeUsage(raw = {}) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const promptTokens = cleanTokenCount(source.promptTokens ?? source.prompt_tokens ?? source.promptTokenCount ?? source.input_tokens ?? source.inputTokens);
+  let completionTokens = cleanTokenCount(source.completionTokens ?? source.completion_tokens ?? source.candidatesTokenCount ?? source.output_tokens ?? source.outputTokens);
+  let totalTokens = cleanTokenCount(source.totalTokens ?? source.total_tokens ?? source.totalTokenCount);
+  if (!totalTokens) totalTokens = promptTokens + completionTokens;
+  if (totalTokens > promptTokens) completionTokens = Math.max(completionTokens, totalTokens - promptTokens);
+  const calls = cleanTokenCount(source.calls) || (totalTokens || promptTokens || completionTokens ? 1 : 0);
+  return { promptTokens, completionTokens, totalTokens, calls };
+}
+function addUsage(first, second) {
+  const a = normalizeUsage(first);
+  const b = normalizeUsage(second);
+  return {
+    promptTokens: a.promptTokens + b.promptTokens,
+    completionTokens: a.completionTokens + b.completionTokens,
+    totalTokens: a.totalTokens + b.totalTokens,
+    calls: a.calls + b.calls
+  };
+}
+function usageFromResponse(data) {
+  return normalizeUsage(data?.usage || data?.usageMetadata || data?.result?.usage || {});
 }
 function normalizeText(value) {
   return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -337,40 +390,60 @@ async function runWorkersModel(env, model, systemPrompt, message, maxTokens = 16
     max_tokens: maxTokens,
     temperature
   });
-  return result.response || result.result?.response || "";
+  return {
+    text: result.response || result.result?.response || "",
+    usage: usageFromResponse(result)
+  };
 }
 
 async function runDefault(env, message, task = "generate", options = {}) {
   if (!env.AI) throw new Error("Workers AI binding belum diset. Tambah binding bernama AI.");
   const category = options.category || "";
-  const maxTokens = task === "factcard" ? 2200 : options.length === "Panjang" ? 2600 : 1600;
+  const plan = workersModelPlan(task, options.length, options.profile);
+  const maxTokens = task === "factcard" ? 1600
+    : task === "factcheck" ? 1200
+    : options.length === "Panjang" ? 2200
+    : options.length === "Pendek" ? 800
+    : 1300;
   const firstPrompt = task === "polish" ? editorPromptFor(category) : systemPromptFor(category, task);
 
-  let model = DEFAULT_MODEL;
-  let draft = "";
+  let model = plan.first;
+  let firstResult;
   try {
-    draft = await runWorkersModel(env, model, firstPrompt, message, maxTokens, task === "factcard" ? 0.2 : task === "polish" ? 0.35 : 0.6);
+    firstResult = await runWorkersModel(env, model, firstPrompt, message, maxTokens, task === "factcard" ? 0.2 : task === "polish" ? 0.35 : 0.6);
   } catch (error) {
-    model = FALLBACK_MODEL;
-    draft = await runWorkersModel(env, model, firstPrompt, message, maxTokens, task === "factcard" ? 0.15 : task === "polish" ? 0.3 : 0.55);
+    if (isWorkersAiQuotaError(error)) throw new Error(workersAiQuotaMessage());
+    model = model === ECONOMY_MODEL ? QUALITY_MODEL : ECONOMY_MODEL;
+    try {
+      firstResult = await runWorkersModel(env, model, firstPrompt, message, maxTokens, task === "factcard" ? 0.15 : task === "polish" ? 0.3 : 0.55);
+    } catch (fallbackError) {
+      if (isWorkersAiQuotaError(fallbackError)) throw new Error(workersAiQuotaMessage());
+      throw fallbackError;
+    }
   }
 
-  draft = task === "factcard" ? draft.trim() : dedupeRepeatedArticle(draft);
-  if (!draft.trim() || task === "factcheck" || task === "polish" || task === "factcard") return { text: draft, model };
+  let draft = task === "factcard" ? firstResult.text.trim() : dedupeRepeatedArticle(firstResult.text);
+  if (!draft.trim() || task === "factcheck" || task === "polish" || task === "factcard") {
+    return { text: draft, model, usage: firstResult.usage };
+  }
 
   try {
-    const edited = await runWorkersModel(
+    const editedResult = await runWorkersModel(
       env,
-      model,
+      plan.editor,
       editorPromptFor(category),
       `TUGAS ASAL:\n${message}\n\nDRAFT:\n${draft}`,
       maxTokens,
       0.25
     );
-    const cleanEdited = dedupeRepeatedArticle(edited);
-    return { text: cleanEdited.trim() ? cleanEdited : draft, model };
+    const cleanEdited = dedupeRepeatedArticle(editedResult.text);
+    return {
+      text: cleanEdited.trim() ? cleanEdited : draft,
+      model: plan.editor === model ? model : `${model} + ${plan.editor}`,
+      usage: addUsage(firstResult.usage, editedResult.usage)
+    };
   } catch (error) {
-    return { text: draft, model };
+    return { text: draft, model, usage: firstResult.usage };
   }
 }
 async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
@@ -385,7 +458,10 @@ async function runGemini(apiKey, model, message, systemPrompt = SYSTEM_PROMPT, t
     })
   });
   if (!res.ok) throw new Error(data.error?.message || "Gemini gagal jawab.");
-  return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  return {
+    text: data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "",
+    usage: usageFromResponse(data)
+  };
 }
 async function runOpenAICompatible(provider, apiKey, model, message, systemPrompt = SYSTEM_PROMPT, temperature = 0.55) {
   const config = PROVIDER_CONFIG[provider];
@@ -395,7 +471,7 @@ async function runOpenAICompatible(provider, apiKey, model, message, systemPromp
       { role: "system", content: systemPrompt },
       { role: "user", content: message }
     ],
-    max_tokens: ["meta", "groq", "deepseek"].includes(provider) ? 3200 : 2200
+    max_tokens: ["meta", "groq", "deepseek", "ecorouter"].includes(provider) ? 3200 : 2200
   };
   if (provider !== "meta") body.temperature = temperature;
   if (provider === "meta" || provider === "groq") body.reasoning_effort = "low";
@@ -406,10 +482,13 @@ async function runOpenAICompatible(provider, apiKey, model, message, systemPromp
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error(data.error?.message || data.message || `${config.label} gagal jawab.`);
+  if (!res.ok) throw new Error((typeof data.error === "string" ? data.error : data.error?.message) || data.message || `${config.label} gagal jawab.`);
   const content = data.choices?.[0]?.message?.content || "";
-  if (Array.isArray(content)) return content.map(part => part.text || part.content || "").join("");
-  return content;
+  return {
+    text: Array.isArray(content) ? content.map(part => part.text || part.content || "").join("") : content,
+    usage: usageFromResponse(data),
+    model: String(data.model || model)
+  };
 }
 
 
@@ -422,12 +501,14 @@ async function runProvider(provider, apiKey, model, message, systemPrompt = SYST
 async function runByok(provider, apiKey, model, message, task = "generate", options = {}) {
   const category = options.category || "";
   const firstPrompt = task === "polish" ? editorPromptFor(category) : systemPromptFor(category, task);
-  let draft = await runProvider(provider, apiKey, model, message, firstPrompt, task === "factcard" ? 0.2 : task === "polish" ? 0.35 : 0.6);
-  draft = task === "factcard" ? draft.trim() : dedupeRepeatedArticle(draft);
-  if (!draft.trim() || task === "factcheck" || task === "polish" || task === "factcard") return draft;
+  const firstResult = await runProvider(provider, apiKey, model, message, firstPrompt, task === "factcard" ? 0.2 : task === "polish" ? 0.35 : 0.6);
+  let draft = task === "factcard" ? firstResult.text.trim() : dedupeRepeatedArticle(firstResult.text);
+  if (!draft.trim() || task === "factcheck" || task === "polish" || task === "factcard") {
+    return { text: draft, usage: firstResult.usage, model: firstResult.model || model };
+  }
 
   try {
-    const edited = await runProvider(
+    const editedResult = await runProvider(
       provider,
       apiKey,
       model,
@@ -435,10 +516,14 @@ async function runByok(provider, apiKey, model, message, task = "generate", opti
       editorPromptFor(category),
       0.25
     );
-    const cleanEdited = dedupeRepeatedArticle(edited);
-    return cleanEdited.trim() ? cleanEdited : draft;
+    const cleanEdited = dedupeRepeatedArticle(editedResult.text);
+    return {
+      text: cleanEdited.trim() ? cleanEdited : draft,
+      usage: addUsage(firstResult.usage, editedResult.usage),
+      model: editedResult.model || firstResult.model || model
+    };
   } catch (error) {
-    return draft;
+    return { text: draft, usage: firstResult.usage, model: firstResult.model || model };
   }
 }
 
@@ -725,19 +810,27 @@ function normalizeAiIdeas(rawIdeas, candidates, selectedTag) {
 async function runIdeaModel(env, config, systemPrompt, message, temperature = 0.35, maxTokens = 2200) {
   if (config.mode === "default") {
     if (!env.AI) throw new Error("Workers AI binding belum diset. Tambah binding bernama AI.");
+    const primaryModel = cleanDefaultProfile(config.defaultProfile) === "kualiti" ? QUALITY_MODEL : ECONOMY_MODEL;
+    const fallbackModel = primaryModel === ECONOMY_MODEL ? QUALITY_MODEL : ECONOMY_MODEL;
     try {
-      const text = await runWorkersModel(env, DEFAULT_MODEL, systemPrompt, message, maxTokens, temperature);
-      if (!String(text || "").trim()) throw new Error("Workers AI jawab kosong.");
-      return { text, model: DEFAULT_MODEL, provider: "workers-ai" };
+      const result = await runWorkersModel(env, primaryModel, systemPrompt, message, maxTokens, temperature);
+      if (!String(result.text || "").trim()) throw new Error("Workers AI jawab kosong.");
+      return { text: result.text, usage: result.usage, model: primaryModel, provider: "workers-ai" };
     } catch (error) {
-      const text = await runWorkersModel(env, FALLBACK_MODEL, systemPrompt, message, maxTokens, Math.max(0.2, temperature - 0.05));
-      if (!String(text || "").trim()) throw new Error("Workers AI jawab kosong.");
-      return { text, model: FALLBACK_MODEL, provider: "workers-ai" };
+      if (isWorkersAiQuotaError(error)) throw new Error(workersAiQuotaMessage());
+      try {
+        const result = await runWorkersModel(env, fallbackModel, systemPrompt, message, maxTokens, Math.max(0.2, temperature - 0.05));
+        if (!String(result.text || "").trim()) throw new Error("Workers AI jawab kosong.");
+        return { text: result.text, usage: result.usage, model: fallbackModel, provider: "workers-ai" };
+      } catch (fallbackError) {
+        if (isWorkersAiQuotaError(fallbackError)) throw new Error(workersAiQuotaMessage());
+        throw fallbackError;
+      }
     }
   }
-  const text = await runProvider(config.provider, config.apiKey, config.model, message, systemPrompt, temperature);
-  if (!String(text || "").trim()) throw new Error("Provider AI jawab kosong.");
-  return { text, model: config.model, provider: config.provider };
+  const result = await runProvider(config.provider, config.apiKey, config.model, message, systemPrompt, temperature);
+  if (!String(result.text || "").trim()) throw new Error("Provider AI jawab kosong.");
+  return { text: result.text, usage: result.usage, model: result.model || config.model, provider: config.provider };
 }
 async function handleIdeas(request, env, origin) {
   let body;
@@ -769,7 +862,7 @@ async function handleIdeas(request, env, origin) {
     if (!apiKey) return json({ ok:false, error:"API key BYOK belum diisi." }, 400, origin);
     if (apiKey.length > 4096) return json({ ok:false, error:"API key terlalu panjang." }, 400, origin);
   }
-  const aiConfig = { mode, provider, model, apiKey };
+  const aiConfig = { mode, provider, model, apiKey, defaultProfile: cleanDefaultProfile(body.defaultProfile) };
 
   try {
     if (action === "discover") {
@@ -805,20 +898,22 @@ async function handleIdeas(request, env, origin) {
 
       let ideas = [];
       let aiCurated = false;
-      let usedModel = mode === "default" ? DEFAULT_MODEL : model;
+      let usedModel = mode === "default" ? (aiConfig.defaultProfile === "kualiti" ? QUALITY_MODEL : ECONOMY_MODEL) : model;
       let usedProvider = mode === "default" ? "workers-ai" : provider;
+      let usage = normalizeUsage();
       let warning = "";
       try {
-        const result = await runIdeaModel(env, aiConfig, IDEA_DISCOVER_SYSTEM_PROMPT, message, 0.25, 2600);
+        const result = await runIdeaModel(env, aiConfig, IDEA_DISCOVER_SYSTEM_PROMPT, message, 0.25, 1800);
         usedModel = result.model;
         usedProvider = result.provider;
+        usage = result.usage;
         ideas = normalizeAiIdeas(parseIdeaJson(result.text), candidates, selectedTag);
         if (!ideas.length) throw new Error("AI tidak pulangkan idea yang boleh dipadankan dengan RSS.");
         aiCurated = true;
       } catch (error) {
         ideas = candidates.slice(0, IDEA_MAX_IDEAS).map(candidate => fallbackIdeaFromCandidate(candidate, selectedTag));
         aiCurated = false;
-        warning = "AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.";
+        warning = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma") ? `${workersAiQuotaMessage()} Senarai RSS asal dipaparkan.` : "AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.";
       }
 
       return json({
@@ -835,7 +930,9 @@ async function handleIdeas(request, env, origin) {
         feedErrors,
         mode,
         provider: usedProvider,
+        providerLabel: providerLabel(usedProvider),
         model: usedModel,
+        usage,
         generatedAt: new Date().toISOString()
       }, 200, origin);
     }
@@ -867,7 +964,7 @@ async function handleIdeas(request, env, origin) {
       "MAKLUMAT ISU:",
       JSON.stringify(issue, null, 2)
     ].join("\n");
-    const result = await runIdeaModel(env, aiConfig, IDEA_ANALYZE_SYSTEM_PROMPT, message, 0.45, 2800);
+    const result = await runIdeaModel(env, aiConfig, IDEA_ANALYZE_SYSTEM_PROMPT, message, 0.45, 1800);
     const analysis = String(result.text || "").trim();
     if (!analysis) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
     return json({
@@ -880,11 +977,14 @@ async function handleIdeas(request, env, origin) {
       text: analysis,
       mode,
       provider: result.provider,
+      providerLabel: providerLabel(result.provider),
       model: result.model,
+      usage: result.usage,
       generatedAt: new Date().toISOString()
     }, 200, origin);
   } catch (error) {
-    return json({ ok:false, error:error.message || "Agen Idea gagal." }, 500, origin);
+    const quota = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma");
+    return json({ ok:false, error:friendlyAiError(error), errorCode:quota ? "workers_ai_quota" : "ai_error" }, quota ? 429 : 500, origin);
   }
 }
 
@@ -899,7 +999,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.15", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), model:DEFAULT_MODEL, aiBinding:!!env.AI }, 200, origin);
+      return json({ ok:true, service:"MyArtikel Worker", version:"1.0.18", endpoints:["/health", "/ai", "/ideas"], ideaSources:["Bing News", "Google News"], ideaTags:IDEA_TAGS, ideaCategories:IDEA_TAG_CATEGORIES, providers:Object.keys(PROVIDER_CONFIG), model:ECONOMY_MODEL, economyModel:ECONOMY_MODEL, qualityModel:QUALITY_MODEL, defaultProfile:"jimat", aiBinding:!!env.AI }, 200, origin);
     }
 
     if (url.pathname === "/ideas") {
@@ -945,20 +1045,27 @@ export default {
     try {
       let text = "";
       let usedModel = model;
+      let usage = normalizeUsage();
       if (mode === "default") {
-        const result = await runDefault(env, message, task, { category, length });
+        const result = await runDefault(env, message, task, { category, length, profile: cleanDefaultProfile(body.defaultProfile) });
         text = result.text;
         usedModel = result.model;
+        usage = result.usage;
       } else {
         const apiKey = String(body.apiKey || "").trim();
         if (!apiKey) return json({ ok:false, error:"API key BYOK belum diisi." }, 400, origin);
         if (apiKey.length > 4096) return json({ ok:false, error:"API key terlalu panjang." }, 400, origin);
-        text = await runByok(provider, apiKey, model, message, task, { category });
+        const result = await runByok(provider, apiKey, model, message, task, { category });
+        text = result.text;
+        usedModel = result.model || model;
+        usage = result.usage;
       }
       if (!text.trim()) throw new Error("AI jawab kosong. Cuba lagi atau tukar model.");
-      return json({ ok:true, text:text.trim(), mode, provider: mode === "default" ? "workers-ai" : provider, model: mode === "default" ? usedModel : model }, 200, origin);
+      const usedProvider = mode === "default" ? "workers-ai" : provider;
+      return json({ ok:true, text:text.trim(), mode, provider: usedProvider, providerLabel: providerLabel(usedProvider), model: usedModel, usage }, 200, origin);
     } catch (error) {
-      return json({ ok:false, error:error.message || "Enjin AI gagal." }, 500, origin);
+      const quota = isWorkersAiQuotaError(error) || String(error?.message || "").startsWith("Kuota AI percuma");
+      return json({ ok:false, error:friendlyAiError(error), errorCode:quota ? "workers_ai_quota" : "ai_error" }, quota ? 429 : 500, origin);
     }
   }
 };

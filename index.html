@@ -223,6 +223,8 @@ body.dark .tabs button.active{background:var(--gold);border-color:var(--gold);co
 .tab-panel.active{display:grid}
 .output-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .word-count{color:var(--muted);font-size:13px;font-weight:600}
+.ai-usage-meta{display:none;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:13px;font-weight:650;line-height:1.45}
+.ai-usage-meta.show{display:block}
 .copy-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .copy-btn .icon{width:17px;height:17px}
 #article{min-height:430px;background:var(--soft);font-size:16px;line-height:1.72}
@@ -585,6 +587,7 @@ input::placeholder,textarea::placeholder{font-weight:400}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
+          <p id="aiUsageMeta" class="ai-usage-meta" aria-live="polite"></p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -682,8 +685,12 @@ input::placeholder,textarea::placeholder{font-weight:400}
         </div>
         <div class="settings-body stack">
           <label>Mod AI<select id="aiMode"><option value="default">AI asal</option><option value="byok">BYOK</option></select></label>
+          <div id="defaultAiFields" class="stack">
+            <label>AI asal<select id="defaultAiProfile"><option value="jimat">Jimat kuota (disyorkan)</option><option value="kualiti">Kualiti 70B (kuota cepat habis)</option></select></label>
+            <p class="muted">Jimat kuota guna model ringan untuk Idea, Kad Fakta, semak fakta, cantikkan dan artikel Pendek/Sederhana. Artikel Panjang masih guna model 70B untuk draft. Kuota AI asal ialah 10,000 neurons sehari dan dikongsi semua Worker dalam akaun Cloudflare sama.</p>
+          </div>
           <div id="byokFields" class="stack hidden">
-            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini (kuota percuma)</option><option value="meta">Meta (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (murah)</option><option value="openai">OpenAI</option></select></label>
+            <label>Penyedia AI<select id="provider"><option value="gemini">Gemini (kuota percuma)</option><option value="meta">Meta (Ember murah)</option><option value="groq">Groq (pelan percuma)</option><option value="ecorouter">EcoRouter (trial 5M token)</option><option value="openrouter">OpenRouter (model percuma)</option><option value="deepseek">DeepSeek (murah)</option><option value="openai">OpenAI</option></select></label>
             <p class="muted" id="providerHint"></p>
             <label>Model<input id="model" placeholder="gemini-2.5-flash" autocomplete="off"></label>
             <label>API key<input id="apiKey" type="password" autocomplete="off" placeholder="Tampal API key sendiri"></label>
@@ -909,16 +916,57 @@ let ideas=loadStoredIdeas();
 let ideaRunning=false;
 let customIdea=null;
 const PROVIDERS = {
-  gemini:{label:"Gemini",model:"gemini-2.5-flash",hint:"Kuota percuma ikut akaun Google. Kalau model kosong, guna gemini-2.5-flash."},
-  meta:{label:"Meta",model:"muse-ember-1.1",hint:"Berbayar ikut token, anggaran 0.23 sen satu artikel. Kalau model kosong, guna muse-ember-1.1."},
+  gemini:{label:"Gemini AI",model:"gemini-2.5-flash",hint:"Kuota percuma ikut akaun Google. Kalau model kosong, guna gemini-2.5-flash."},
+  meta:{label:"Meta AI",model:"muse-ember-1.1",hint:"Berbayar ikut token, anggaran 0.23 sen satu artikel. Kalau model kosong, guna muse-ember-1.1."},
   groq:{label:"Groq",model:"openai/gpt-oss-120b",hint:"Ada pelan percuma dengan had request dan token sehari. Kalau model kosong, guna openai/gpt-oss-120b."},
+  ecorouter:{label:"EcoRouter",model:"auto",hint:"Base URL api.ecorouter.top/v1 dah ditetapkan dalam Worker. Tampal API key gw_... dari dashboard EcoRouter. Model kosong guna auto (1x). Untuk kualiti lebih baik, cuba deepseek-v4-pro (1.15x) jika ada dalam katalog akaun kau."},
   openrouter:{label:"OpenRouter",model:"openrouter/free",hint:"Kalau model kosong, guna openrouter/free. Model percuma boleh bertukar dan had harian dia rendah."},
   deepseek:{label:"DeepSeek",model:"deepseek-flash",hint:"Berbayar tetapi murah. Kalau model kosong, guna deepseek-flash."},
   openai:{label:"OpenAI",model:"gpt-4o-mini",hint:"Berbayar ikut token. Kalau model kosong, guna gpt-4o-mini."}
 };
 let currentProvider = PROVIDERS[settings.provider] ? settings.provider : "gemini";
+let lastAiUsage=null;
 function sessionKeys(){ try{return JSON.parse(sessionStorage.getItem("myartikel_api_keys")||"{}");}catch(e){return {};} }
 function providerModel(provider){ return settings.providerModels?.[provider] || (settings.provider===provider ? settings.model||"" : ""); }
+function defaultAiProfile(){ return settings.defaultAiProfile==="kualiti"?"kualiti":"jimat"; }
+function formatTokenCount(value){ return Math.max(0,Math.round(Number(value)||0)).toLocaleString("ms-MY"); }
+function aiProviderLabel(data){
+  if(data?.providerLabel)return data.providerLabel;
+  if(data?.provider==="workers-ai")return "Cloudflare Workers AI";
+  return PROVIDERS[data?.provider]?.label || "AI";
+}
+function formatAiUsage(data,verb="Dijana"){
+  const label=aiProviderLabel(data);
+  const model=String(data?.model||"").trim();
+  const usage=data?.usage||{};
+  const total=Math.max(0,Math.round(Number(usage.totalTokens)||0));
+  const prompt=Math.max(0,Math.round(Number(usage.promptTokens)||0));
+  const completion=Math.max(0,Math.round(Number(usage.completionTokens)||0));
+  const calls=Math.max(0,Math.round(Number(usage.calls)||0));
+  const modelPart=model?` · ${model}`:"";
+  if(!total)return `${verb} oleh ${label}${modelPart} · token tidak dilaporkan provider`;
+  const detail=[];
+  if(prompt||completion)detail.push(`input ${formatTokenCount(prompt)} · output ${formatTokenCount(completion)}`);
+  if(calls>1)detail.push(`${calls} call AI`);
+  return `${verb} oleh ${label}${modelPart} · ${formatTokenCount(total)} token digunakan${detail.length?` (${detail.join(" · ")})`:""}`;
+}
+function renderAiUsage(){
+  const el=$("aiUsageMeta");
+  if(!el)return;
+  el.textContent=lastAiUsage?.message||"";
+  el.classList.toggle("show",!!lastAiUsage?.message);
+}
+function setAiUsage(data,verb="Dijana"){
+  lastAiUsage={...data,message:formatAiUsage(data,verb)};
+  renderAiUsage();
+  return lastAiUsage.message;
+}
+function clearAiUsage(){ lastAiUsage=null; renderAiUsage(); }
+function friendlyAiErrorMessage(message){
+  const text=String(message||"").trim();
+  if(/4006|daily free allocation|used up.*neurons/i.test(text))return "Kuota AI percuma Cloudflare untuk hari ini dah habis (10,000 neurons, dikongsi semua Worker dalam akaun sama). Ia reset pukul 8.00 pagi waktu Malaysia. Buat masa ni guna BYOK dalam Tetapan, Kad Fakta manual, atau mode tempatan. Draft kau tidak hilang.";
+  return text||"Enjin AI gagal jawab. Cuba lagi.";
+}
 function providerKey(provider){
   if($("rememberKey")?.checked) return settings.providerKeys?.[provider] || "";
   return sessionKeys()[provider] || "";
@@ -1105,7 +1153,7 @@ function restoreAutosave(){
   $("claimStatus").value=pending.claimStatus||"Disokong";
   const savedDraft=currentId?drafts.find(x=>x.id===currentId):null;
   baselineSnapshot=savedDraft?snapshotFromDraft(savedDraft):emptyBaseline;
-  syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); setFactCardStatus(factCard?`Kad Fakta auto-save dipulihkan: ${factCardSelectedCount()}/${factCardTotalCount()} item dipilih.`:""); renderOutput();
+  clearAiUsage(); syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); setFactCardStatus(factCard?`Kad Fakta auto-save dipulihkan: ${factCardSelectedCount()}/${factCardTotalCount()} item dipilih.`:""); renderOutput();
   $("autosaveMsg").textContent=isDraftDirty()?"Draft auto-save dipulihkan. Belum disimpan sebagai draft.":"Draft auto-save dipulihkan.";
   return true;
 }
@@ -1240,7 +1288,7 @@ function loadDraft(d){
   const sourceDraft=normalizeSourceDraft(d.sourceDraft)||(factCard?{title:factCard.sourceTitle,url:factCard.sourceUrl,text:factCard.sourceText}:{title:"",url:"",text:""});
   $("sourceTitle").value=sourceDraft.title; $("sourceUrl").value=sourceDraft.url; $("sourceText").value=sourceDraft.text;
   ["sourceNote","claimText"].forEach(id=>$(id).value=""); $("claimStatus").value="Disokong"; setFactCardStatus(factCard?`Kad Fakta dimuatkan: ${factCardSelectedCount()}/${factCardTotalCount()} item dipilih.`:"");
-  syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); renderOutput(); setBaselineFromCurrent(); clearAutosave(); $("autosaveMsg").textContent="";
+  clearAiUsage(); syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); renderOutput(); setBaselineFromCurrent(); clearAutosave(); $("autosaveMsg").textContent="";
   showView("create");
   setStatus(d.id==="contoh" ? "Ini contoh untuk pratonton. Ganti sumber dan fakta sebelum post." : "Draft dibuka.");
 }
@@ -1251,7 +1299,7 @@ function newDraft(options={}){
   $("claimStatus").value="Disokong";
   selectedCategory=settings.defaultCategory||"Sejarah"; selectedStyle=settings.defaultStyle||"Bercerita";
   $("platform").value=settings.defaultPlatform||"Threads"; $("length").value=settings.defaultLength||"Sederhana";
-  $("draftStatus").value="Draft"; syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); renderOutput(); setBaselineFromCurrent(); if(options.clearAutosave!==false)clearAutosave(); $("autosaveMsg").textContent=""; setStatus("");
+  $("draftStatus").value="Draft"; clearAiUsage(); syncChoices(); renderSources(); renderClaims(); renderFactCard(); updateSourceTextCount(); renderOutput(); setBaselineFromCurrent(); if(options.clearAutosave!==false)clearAutosave(); $("autosaveMsg").textContent=""; setStatus("");
 }
 function renderHome(){
   const counts = ["Draft","Perlu semak","Sedia post","Dah post"].map(s=>drafts.filter(d=>d.status===s).length);
@@ -1654,11 +1702,11 @@ async function createFactCard(){
   updateFactCardButtons();
   setFactCardStatus("AI sedang asingkan fakta daripada teks sumber...",true);
   try{
-    const text=await callAI("factcard");
-    factCard=parseFactCardResponse(text);
+    const result=await callAI("factcard");
+    factCard=parseFactCardResponse(result.text);
     const counts=factCardCounts(factCard);
     renderFactCard(); renderOutput(); markDraftChanged();
-    setFactCardStatus(`Kad Fakta siap: ${counts.selected}/${counts.total} item dipilih. Semak dan buang tick item yang tidak mahu digunakan.`);
+    setFactCardStatus(`Kad Fakta siap: ${counts.selected}/${counts.total} item dipilih. ${formatAiUsage(result,"Kad Fakta dibuat")}. Semak dan buang tick item yang tidak mahu digunakan.`);
     showToast("Kad Fakta siap");
     $("factCardResult")?.scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(e){
@@ -1916,10 +1964,17 @@ async function callAI(task){
   const context=task==="factcard"
     ? {category:selectedCategory,length:$("length").value}
     : {...draftContext,sourceDraft:{...draftContext.sourceDraft,text:""},factCard:draftContext.factCard?{...draftContext.factCard,sourceText:"",extractedSourceText:""}:null};
-  const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,provider,model,apiKey:mode==="byok"?apiKey:"",task,message,context,history:[]})});
+  const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,provider,model,apiKey:mode==="byok"?apiKey:"",defaultProfile:defaultAiProfile(),task,message,context,history:[]})});
   const data=await res.json().catch(()=>({}));
-  if(!res.ok||!data.ok)throw new Error(data.error||"Enjin AI gagal jawab. Cuba lagi.");
-  return data.text||"";
+  if(!res.ok||!data.ok)throw new Error(friendlyAiErrorMessage(data.error));
+  return {
+    text:data.text||"",
+    mode:data.mode||mode,
+    provider:data.provider||(mode==="default"?"workers-ai":provider),
+    providerLabel:data.providerLabel||"",
+    model:data.model||model||PROVIDERS[provider]?.model||"",
+    usage:data.usage||null
+  };
 }
 
 
@@ -1973,7 +2028,7 @@ function ideaRequestBase(){
   const provider=PROVIDERS[settings.provider]?settings.provider:"gemini";
   const model=providerModel(provider);
   const apiKey=settings.rememberKey?(settings.providerKeys?.[provider]||""):(sessionKeys()[provider]||"");
-  return {mode,provider,model,apiKey:mode==="byok"?apiKey:""};
+  return {mode,provider,model,apiKey:mode==="byok"?apiKey:"",defaultProfile:defaultAiProfile()};
 }
 async function callIdeaEndpoint(payload){
   if(isAiEndpointPlaceholder())throw new Error("Enjin AI belum aktif buat masa ni. Panel Idea perlukan Worker MyArtikel.");
@@ -1983,7 +2038,7 @@ async function callIdeaEndpoint(payload){
     body:JSON.stringify({...ideaRequestBase(),...payload})
   });
   const data=await res.json().catch(()=>({}));
-  if(!res.ok||!data.ok)throw new Error(data.error||"Agen Idea gagal jawab. Cuba lagi.");
+  if(!res.ok||!data.ok)throw new Error(friendlyAiErrorMessage(data.error));
   return data;
 }
 function renderIdeaTags(){
@@ -2078,7 +2133,7 @@ async function discoverIdeas(){
       setIdeaStatus(data.warning||"AI tidak dapat susun senarai ini, jadi senarai RSS asal dipaparkan.");
     }else{
       const failedNote=data.failedFeeds?` ${data.failedFeeds} suapan gagal dibaca, tetapi suapan lain tetap digunakan.`:"";
-      setIdeaStatus(`${ideas.length} idea dijumpai.${failedNote} Semak sumber asal sebelum tulis.`);
+      setIdeaStatus(`${ideas.length} idea dijumpai.${failedNote} ${formatAiUsage(data,"Disusun")}. Semak sumber asal sebelum tulis.`);
     }
   }catch(error){
     setIdeaStatus(error.message||"Agen Idea gagal cari isu. Cuba lagi.");
@@ -2122,7 +2177,7 @@ async function analyzeIdea(id,button){
     if(!idea.analysis)throw new Error("AI jawab kosong. Cuba lagi.");
     saveIdeas();
     renderIdeas();
-    setIdeaStatus("Kupasan siap. Semak bahagian Wajib Semak sebelum tulis artikel.");
+    setIdeaStatus(`Kupasan siap. ${formatAiUsage(data,"Dikupas")}. Semak bahagian Wajib Semak sebelum tulis artikel.`);
   }catch(error){
     setIdeaStatus(error.message||"Kupasan isu gagal. Cuba lagi.");
     if(button&&document.body.contains(button)){button.disabled=false;button.textContent=originalText;}
@@ -2174,7 +2229,7 @@ async function analyzeCustomIdea(){
     customIdea.analysis=String(data.analysis||data.text||"").trim();
     if(!customIdea.analysis)throw new Error("AI jawab kosong. Cuba lagi.");
     renderCustomIdeaResult();
-    setIdeaStatus("Kupasan topik sendiri siap. Semak perkara berisiko sebelum tulis.");
+    setIdeaStatus(`Kupasan topik sendiri siap. ${formatAiUsage(data,"Dikupas")}. Semak perkara berisiko sebelum tulis.`);
   }catch(error){
     setIdeaStatus(error.message||"Kupasan topik gagal. Cuba lagi.");
   }finally{
@@ -2318,28 +2373,35 @@ async function runTask(task){
   buttons.forEach(b=>b.disabled=true);
   document.querySelector(".action-panel")?.setAttribute("aria-busy","true");
   const runningLabel=task==="factcheck"?"AI sedang menyemak fakta...":task==="polish"?"AI sedang mencantikkan artikel...":"AI sedang menjana artikel...";
+  clearAiUsage();
   $("statusMsg").innerHTML=`<span class="spinner" aria-hidden="true"></span>${runningLabel}`;
   try{
-    const text=await callAI(task);
+    const result=await callAI(task);
+    const text=result.text||"";
     if(task==="factcheck"){auditText=text;document.querySelector('[data-tab="facts"]').click();}
     else{$("article").value=text.trim();auditText="";}
-    bumpLearning(); renderOutput(); markDraftChanged(); setStatus("Siap. Semak panel kualiti sebelum post.");
+    const usageVerb=task==="factcheck"?"Disemak":task==="polish"?"Dicantikkan":"Dijana";
+    const usageMessage=setAiUsage(result,usageVerb);
+    bumpLearning(); renderOutput(); markDraftChanged(); setStatus(`Siap. ${usageMessage}. Semak panel kualiti sebelum post.`);
   }catch(e){
     if(task==="factcheck"){
       auditText=localFactcheck();document.querySelector('[data-tab="facts"]').click();
+      lastAiUsage={message:"Disemak secara tempatan · 0 token AI digunakan"}; renderAiUsage();
       bumpLearning(); renderOutput(); markDraftChanged(); setStatus("Mode tempatan: " + e.message);
     }else{
       const existing=$("article").value.trim();
       const fallbackLabel=task==="polish"?"hasil cantikkan gaya tempatan":"artikel tempatan";
+      const quotaHabis=/^Kuota AI percuma/.test(e.message||"");
       const replaceExisting=!existing||await confirmDialog({
-        title:"AI gagal",
+        title:quotaHabis?"Kuota AI habis":"AI gagal",
         message:e.message+"\n\nRuang artikel sudah ada teks. Ganti teks itu dengan "+fallbackLabel+"?",
         confirmText:"Ganti teks",cancelText:"Kekalkan teks"
       });
       if(!replaceExisting){
-        renderOutput(); setStatus("AI gagal: "+e.message+" Artikel sedia ada tidak diubah.");
+        renderOutput(); setStatus((quotaHabis?"Kuota AI habis: ":"AI gagal: ")+e.message+" Artikel sedia ada tidak diubah.");
       }else{
         $("article").value=task==="polish"?localPolish($("article").value):localGenerate();
+        lastAiUsage={message:(task==="polish"?"Dicantikkan":"Dijana")+" secara tempatan · 0 token AI digunakan"}; renderAiUsage();
         bumpLearning(); renderOutput(); markDraftChanged(); setStatus("Mode tempatan: " + e.message);
       }
     }
@@ -2357,7 +2419,7 @@ function saveDraft(){
   currentId=d.id; saveAll(); renderHome(); renderLibrary(); setBaselineFromCurrent(); clearAutosave(); $("autosaveMsg").textContent=""; setStatus("Draft disimpan."); showToast("Draft disimpan");
 }
 function renderSettings(){
-  $("aiMode").value=settings.aiMode||"default"; $("provider").value=PROVIDERS[settings.provider]?settings.provider:"gemini";
+  $("aiMode").value=settings.aiMode||"default"; $("defaultAiProfile").value=defaultAiProfile(); $("provider").value=PROVIDERS[settings.provider]?settings.provider:"gemini";
   $("rememberKey").checked=!!settings.rememberKey;
   loadProviderInputs($("provider").value);
   $("defaultCategory").value=settings.defaultCategory||"Sejarah"; $("defaultStyle").value=settings.defaultStyle||"Bercerita";
@@ -2371,8 +2433,9 @@ function renderSettings(){
 function syncByok(){
   const byok=$("aiMode").value==="byok";
   $("byokFields").classList.toggle("hidden",!byok);
+  $("defaultAiFields").classList.toggle("hidden",byok);
   const provider=PROVIDERS[$("provider").value]?$("provider").value:"gemini";
-  $("aiStatus").textContent=byok?`BYOK ${PROVIDERS[provider].label}`:(isAiEndpointPlaceholder()?"Mode tempatan":"AI asal");
+  $("aiStatus").textContent=byok?`BYOK ${PROVIDERS[provider].label}`:(isAiEndpointPlaceholder()?"Mode tempatan":`AI asal · ${$("defaultAiProfile").value==="kualiti"?"Kualiti 70B":"Jimat kuota"}`);
   $("model").placeholder=PROVIDERS[provider].model;
   $("providerHint").textContent=PROVIDERS[provider].hint;
 }
@@ -2380,7 +2443,7 @@ function saveSettings(){
   stashProviderInputs();
   const rememberKey=$("rememberKey").checked;
   const {apiKey:_legacyApiKey,...settingsWithoutLegacyKey}=settings;
-  settings={...settingsWithoutLegacyKey,aiMode:$("aiMode").value,provider:currentProvider,model:settings.providerModels[currentProvider]||"",providerModels:settings.providerModels,providerKeys:rememberKey?(settings.providerKeys||{}):{},rememberKey,defaultCategory:$("defaultCategory").value,defaultStyle:$("defaultStyle").value,defaultPlatform:$("defaultPlatform").value,defaultLength:$("defaultLength").value,styleProfile:$("styleProfile").value.trim(),avoidPhrases:$("avoidPhrases").value.trim()};
+  settings={...settingsWithoutLegacyKey,aiMode:$("aiMode").value,defaultAiProfile:$("defaultAiProfile").value==="kualiti"?"kualiti":"jimat",provider:currentProvider,model:settings.providerModels[currentProvider]||"",providerModels:settings.providerModels,providerKeys:rememberKey?(settings.providerKeys||{}):{},rememberKey,defaultCategory:$("defaultCategory").value,defaultStyle:$("defaultStyle").value,defaultPlatform:$("defaultPlatform").value,defaultLength:$("defaultLength").value,styleProfile:$("styleProfile").value.trim(),avoidPhrases:$("avoidPhrases").value.trim()};
   sessionStorage.removeItem("myartikel_api_key");
   saveAll(); renderSettings(); renderOutput(); showToast("Tetapan disimpan");
 }
@@ -2475,7 +2538,7 @@ function bind(){
   copyArticleBtn.onclick=()=>copyText($("article").value,copyArticleBtn);
   ["searchDraft","filterCategory","filterStatus"].forEach(id=>$(id).addEventListener("input",renderLibrary));
   document.querySelectorAll("[data-library-status]").forEach(b=>b.onclick=()=>{$("filterStatus").value=b.dataset.libraryStatus;renderLibrary();});
-  $("aiMode").onchange=syncByok; $("provider").onchange=changeProvider;
+  $("aiMode").onchange=syncByok; $("defaultAiProfile").onchange=syncByok; $("provider").onchange=changeProvider;
   $("saveSettingsBtn").onclick=saveSettings;
   $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(drafts,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="myartikel-drafts.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Draft dieksport");};
   $("importFile").onchange=async e=>{
