@@ -431,6 +431,58 @@ h4{margin:0;font-size:14px;line-height:1.35}
   #article{min-height:560px}
 }
 
+
+/* Phase 5 Idea, Library, Settings */
+.idea-workbench{display:grid;gap:14px;align-items:start}
+.idea-workbench>.card{margin:0}
+.idea-search-row{display:grid;gap:10px}
+.idea-search-row .idea-main-btn{margin-top:0}
+.idea-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.idea-summary .pill{background:var(--surface)}
+.idea-card-summary{align-items:flex-start}
+.idea-meta{display:flex;flex-wrap:wrap;gap:6px}
+.idea-meta .pill{font-size:11px;padding:3px 8px}
+.idea-viral{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-soft);color:var(--accent)}
+.idea-hook{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:12px 14px;color:var(--text)}
+.idea-actions .primary{flex:1}
+.empty-action{margin-top:16px}
+.library-head-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.library-tools{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.library-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;color:var(--muted);font-size:14px}
+.draft-card{display:flex;flex-direction:column}
+.draft-meta-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.draft-meta-pills .pill{font-size:11px;padding:3px 8px}
+.draft-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px}
+.draft-words{color:var(--faint);font-size:12px;font-weight:650;white-space:nowrap}
+.draft-actions{margin-top:0}
+.draft-actions .primary{min-height:40px}
+.settings-summary{display:grid;gap:10px;margin:0 0 14px}
+.settings-summary-card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.settings-summary-card span{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.settings-summary-card b{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.settings-save-bar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);border-radius:18px;box-shadow:var(--shadow-md);padding:12px 14px;margin-top:14px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.settings-save-bar p{margin:0;color:var(--muted);font-size:13px}
+.data-note{margin:14px 0 0;color:var(--muted);font-size:14px}
+@media(min-width:640px){
+  .idea-search-row{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .settings-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  #view-idea{max-width:1140px;margin-left:auto;margin-right:auto}
+  .idea-workbench{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)}
+  #ideaList{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .settings-save-bar{bottom:18px}
+}
+@media(min-width:1280px){
+  #libraryList{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .settings-save-bar p{display:none}
+  .settings-save-bar .primary{width:100%}
+  .idea-actions{display:grid;grid-template-columns:1fr 1fr}
+  .idea-actions .primary{grid-column:span 2;order:-1}
+}
+
 </style>
 </head>
 <body data-theme="unisex">
@@ -642,7 +694,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
         <div id="tab-article" role="tabpanel" aria-labelledby="tabbtn-article" class="tab-panel active stack">
           <div class="output-toolbar"><span id="wordCount" class="word-count">0 perkataan</span><button type="button" class="small copy-btn" data-copy="article"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
           <textarea id="article" rows="18" placeholder="Artikel akan muncul di sini. Anda juga boleh tulis atau tampal draft sendiri."></textarea>
-          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.28</p>
+          <p class="ai-usage-meta" id="aiUsageMeta">Token AI akan dipapar di sini selepas jana artikel. MyArtikel v1.0.29</p>
           <div class="feedback-row">
             <label>Status<select id="draftStatus"><option>Draft</option><option>Perlu semak</option><option>Sedia post</option><option>Dah post</option></select></label>
             <button type="button" class="ghost" id="likeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 22V11"/><path d="M7 11 12.6 2.8c1.8 0 3 1.2 3 3l-.7 4.2H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 21H7"/></svg><span>Suka</span></button>
@@ -661,11 +713,12 @@ h4{margin:0;font-size:14px;line-height:1.35}
 
     <section id="view-idea" class="view" aria-label="Idea artikel">
       <div class="page-head">
-        <p class="eyebrow">Agen Idea</p>
+        <p class="eyebrow">Idea Agent</p>
         <h1>Cari isu yang tengah panas.</h1>
         <p>Berita Malaysia terkini daripada suapan RSS awam. AI bantu pilih dan kupas, tetapi sumber asal tetap wajib disemak sebelum post.</p>
       </div>
 
+      <div class="idea-workbench">
       <section class="card idea-panel" aria-labelledby="ideaDiscoverTitle">
         <div class="idea-panel-head">
           <div>
@@ -675,8 +728,9 @@ h4{margin:0;font-size:14px;line-height:1.35}
           <span class="count-pill">RSS Malaysia</span>
         </div>
         <div class="idea-tag-row" id="ideaTagRow" role="group" aria-label="Filter tag idea"></div>
-        <label><span>Kata kunci tambahan <span class="label-note">(pilihan)</span></span><input id="ideaKeyword" type="search" placeholder="Contoh: Perodua, Harimau Malaya, KWSP" autocomplete="off"></label>
-        <button type="button" class="primary idea-main-btn" id="ideaDiscoverBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span>Cari isu viral</span></button>
+        <div class="idea-search-row"><label><span>Kata kunci tambahan <span class="label-note">(pilihan)</span></span><input id="ideaKeyword" type="search" placeholder="Contoh: Perodua, Harimau Malaya, KWSP" autocomplete="off"></label>
+        <button type="button" class="primary idea-main-btn" id="ideaDiscoverBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span>Cari isu viral</span></button></div>
+        <div class="idea-summary"><span class="pill" id="ideaTagMirror">Tag: Semua</span><span class="pill" id="ideaCountMirror">0 idea</span><span class="pill">Semak sumber asal sebelum post</span></div>
         <p id="ideaStatus" class="status" aria-live="polite"></p>
       </section>
 
@@ -698,6 +752,7 @@ h4{margin:0;font-size:14px;line-height:1.35}
         <div id="customIdeaResult" class="idea-custom-result"></div>
         </div>
       </details>
+      </div>
 
       <div class="section-title-row">
         <h2>Senarai idea</h2>
@@ -711,7 +766,9 @@ h4{margin:0;font-size:14px;line-height:1.35}
         <p class="eyebrow">Content Library</p>
         <h1>Artikel</h1>
         <p>Cari, tapis dan urus draft yang disimpan dalam browser ini.</p>
+        <div class="library-head-actions"><button type="button" class="primary" data-go="create">Tulis artikel</button><button type="button" class="ghost" id="clearLibraryFilters">Kosongkan filter</button></div>
       </div>
+      <div class="library-summary"><span id="librarySummary">Memuatkan draft</span><span>Draft disimpan dalam browser ini</span></div>
       <div class="library-tools">
         <div class="search-wrap">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -759,26 +816,14 @@ h4{margin:0;font-size:14px;line-height:1.35}
       </div>
 
 
-      <details class="card settings-section" aria-labelledby="themeSettingsTitle">
-        <summary class="settings-head">
-          <span class="settings-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.4"/><circle cx="12" cy="7.5" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a4.5 4.5 0 0 0 4.5-4.5"/></svg></span>
-          <div><h2 id="themeSettingsTitle">Tema</h2><p>Accent theme atas design system yang sama.</p></div>
-          <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="settings-body">
-          <div class="theme-grid" role="group" aria-label="Pilihan tema">
-            <button type="button" class="theme-choice active" data-theme-choice="unisex" aria-pressed="true"><span class="theme-swatch" style="--sw1:#07182e;--sw2:#2456e6;--sw3:#f59e0b"></span><span><b>Unisex</b><small>Asal, biru premium</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="rose" aria-pressed="false"><span class="theme-swatch" style="--sw1:#3a1f2b;--sw2:#e85d8a;--sw3:#f2a65a"></span><span><b>Rose Milk</b><small>Lembut, cerah</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="lavender" aria-pressed="false"><span class="theme-swatch" style="--sw1:#241b4d;--sw2:#7c5cff;--sw3:#b8a7ff"></span><span><b>Lavender</b><small>Ungu tenang</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="matcha" aria-pressed="false"><span class="theme-swatch" style="--sw1:#20351f;--sw2:#5b8c3e;--sw3:#d9e8b8"></span><span><b>Matcha Cream</b><small>Hijau segar</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch" style="--sw1:#07182e;--sw2:#3b82f6;--sw3:#f59e0b"></span><span><b>Midnight Navy</b><small>Gelap premium</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><span class="theme-swatch" style="--sw1:#0a0a0b;--sw2:#f59e0b;--sw3:#52525b"></span><span><b>Carbon Amber</b><small>Hitam, amber</small></span></button>
-            <button type="button" class="theme-choice" data-theme-choice="espresso" aria-pressed="false"><span class="theme-swatch" style="--sw1:#120b07;--sw2:#d6a84f;--sw3:#8a5a33"></span><span><b>Espresso Gold</b><small>Coklat, emas</small></span></button>
-          </div>
-        </div>
-      </details>
+      
+      <div class="settings-summary" aria-label="Ringkasan tetapan">
+        <div class="settings-summary-card"><span>Enjin semasa</span><b id="settingsAiMirror">Menyemak enjin</b></div>
+        <div class="settings-summary-card"><span>Worker AI</span><b id="settingsWorkerMirror">Belum disemak</b></div>
+        <div class="settings-summary-card"><span>Default artikel</span><b id="settingsDefaultMirror">Memuatkan pilihan</b></div>
+      </div>
 
-      <details class="card settings-section" open aria-labelledby="aiSettingsTitle">
+<details class="card settings-section" open aria-labelledby="aiSettingsTitle">
         <summary class="settings-head">
           <span class="settings-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
           <div><h2 id="aiSettingsTitle">Enjin AI</h2><p>Pilih AI asal atau API Cloudflare.</p></div>
@@ -803,6 +848,25 @@ h4{margin:0;font-size:14px;line-height:1.35}
           <div class="worker-health-row"><button type="button" class="ghost" id="checkWorkerBtn">Semak Worker AI</button><p class="muted worker-health-status" id="workerHealthStatus">Belum disemak.</p></div>
           <p class="muted" id="aiStatus"></p>
           <p class="muted">Pilihan Enjin AI disimpan automatik sebaik sahaja ditukar. Butang Simpan semua tetapan di bawah hanya wajib untuk pilihan lain.</p>
+        </div>
+      </details>
+
+      <details class="card settings-section" aria-labelledby="themeSettingsTitle">
+        <summary class="settings-head">
+          <span class="settings-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.4"/><circle cx="12" cy="7.5" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2.5a4.5 4.5 0 0 0 4.5-4.5"/></svg></span>
+          <div><h2 id="themeSettingsTitle">Tema</h2><p>Accent theme atas design system yang sama.</p></div>
+          <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-body">
+          <div class="theme-grid" role="group" aria-label="Pilihan tema">
+            <button type="button" class="theme-choice active" data-theme-choice="unisex" aria-pressed="true"><span class="theme-swatch" style="--sw1:#f7f8fa;--sw2:#4f46e5;--sw3:#101828"></span><span><b>Unisex</b><small>Neutral, indigo</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="rose" aria-pressed="false"><span class="theme-swatch" style="--sw1:#fff7f8;--sw2:#db2777;--sw3:#101828"></span><span><b>Rose Milk</b><small>Lembut, cerah</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="lavender" aria-pressed="false"><span class="theme-swatch" style="--sw1:#f6f3ff;--sw2:#7c5cff;--sw3:#101828"></span><span><b>Lavender</b><small>Ungu tenang</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="matcha" aria-pressed="false"><span class="theme-swatch" style="--sw1:#f4f8ec;--sw2:#4d7c0f;--sw3:#101828"></span><span><b>Matcha Cream</b><small>Hijau segar</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch" style="--sw1:#0b1626;--sw2:#3b82f6;--sw3:#f2f7ff"></span><span><b>Midnight Navy</b><small>Gelap premium</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><span class="theme-swatch" style="--sw1:#111113;--sw2:#f59e0b;--sw3:#fafafa"></span><span><b>Carbon Amber</b><small>Hitam, amber</small></span></button>
+            <button type="button" class="theme-choice" data-theme-choice="espresso" aria-pressed="false"><span class="theme-swatch" style="--sw1:#17100c;--sw2:#d6a84f;--sw3:#fff7ed"></span><span><b>Espresso Gold</b><small>Coklat, emas</small></span></button>
+          </div>
         </div>
       </details>
 
@@ -848,8 +912,10 @@ h4{margin:0;font-size:14px;line-height:1.35}
             <label class="file-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg><span>Import draft</span><input type="file" id="importFile" accept="application/json"></label>
             <button type="button" class="danger" id="resetBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg><span>Padam data</span></button>
           </div>
+          <p class="data-note" id="dataDraftCount">Draft disimpan dalam browser ini. Eksport sebelum tukar peranti atau kosongkan data browser.</p>
         </div>
       </details>
+      <div class="settings-save-bar"><p>Enjin AI disimpan automatik. Default dan profil gaya guna butang ini.</p><button type="button" class="primary" id="saveSettingsBtn2">Simpan semua tetapan</button></div>
     </section>
   </main>
 
@@ -972,7 +1038,7 @@ const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menarikny
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
 const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
-const APP_VERSION = "1.0.28";
+const APP_VERSION = "1.0.29";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
 const $ = id => document.getElementById(id);
@@ -1576,7 +1642,9 @@ function draftCard(d){
   const date=d.updatedAt?new Intl.DateTimeFormat("ms-MY",{day:"numeric",month:"short",year:"numeric"}).format(new Date(d.updatedAt)):"";
   const excerpt=(d.article||d.notes||"Belum ada isi artikel.").trim();
   const tags=(d.tags||"").split(",").map(t=>t.trim()).filter(Boolean).slice(0,3);
-  return `<article class="draft-card"><div class="draft-card-top"><h3>${esc(d.title||"Artikel tanpa tajuk")}</h3><span class="status-badge ${statusClass}">${esc(status)}</span></div><div class="meta">${esc(d.category||"")} · ${esc(d.platform||"")}${date?" · "+esc(date):""}</div><p class="draft-excerpt">${esc(excerpt.slice(0,180))}</p>${tags.length?`<div class="draft-tags">${tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>`:""}<div class="draft-actions"><button type="button" class="small primary" data-open="${esc(d.id)}">Buka</button>${d.id==="contoh"?"":`<button type="button" class="small danger delete-btn" data-delete="${esc(d.id)}">${ICONS.trash}<span>Padam</span></button>`}</div></article>`;
+  const words=(d.article||"").trim()?(d.article||"").trim().split(/\s+/).length:0;
+  const metaPills=[d.category,d.platform,d.style,d.length].filter(Boolean);
+  return `<article class="draft-card"><div class="draft-card-top"><h3>${esc(d.title||"Artikel tanpa tajuk")}</h3><span class="status-badge ${statusClass}">${esc(status)}</span></div><div class="meta">${date?"Dikemas kini "+esc(date):"Belum ada tarikh"}</div><p class="draft-excerpt">${esc(excerpt.slice(0,180))}</p>${metaPills.length?`<div class="draft-meta-pills">${metaPills.map(item=>`<span class="pill">${esc(item)}</span>`).join("")}</div>`:""}${tags.length?`<div class="draft-tags">${tags.map(t=>`<span class="pill">#${esc(t)}</span>`).join("")}</div>`:""}<div class="draft-footer"><span class="draft-words">${words} perkataan</span><div class="draft-actions"><button type="button" class="small primary" data-open="${esc(d.id)}">Buka</button>${d.id==="contoh"?"":`<button type="button" class="small danger delete-btn" data-delete="${esc(d.id)}" aria-label="Padam draft">${ICONS.trash}<span>Padam</span></button>`}</div></div></article>`;
 }
 function bindDraftButtons(root){
   root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const d=drafts.find(x=>x.id===b.dataset.open)||sample;requestLoadDraft(d);});
@@ -1598,6 +1666,7 @@ function renderLibrary(){
   const sortMode=$("librarySort")?.value||"updated-desc";
   const statusOrder={"Perlu semak":0,"Draft":1,"Sedia post":2,"Dah post":3};
   list=list.slice().sort((a,b)=>sortMode==="updated-asc"?(a.updatedAt||0)-(b.updatedAt||0):sortMode==="title-asc"?String(a.title||"").localeCompare(String(b.title||""),"ms"):sortMode==="status"?((statusOrder[a.status]??9)-(statusOrder[b.status]??9)||(b.updatedAt||0)-(a.updatedAt||0)):(b.updatedAt||0)-(a.updatedAt||0));
+  if($("librarySummary"))$("librarySummary").textContent=`${list.length} dari ${drafts.length} draft${status?" · status "+status:""}${cat?" · kategori "+cat:""}${q?" · carian \""+$("searchDraft").value.trim()+"\"":""}`;
   $("libraryList").innerHTML = (list.length?list.map(draftCard).join(""):"") + (!drafts.length?draftCard(sample):"") + (drafts.length&&!list.length?`<div class="empty-state"><div class="empty-icon">${ICONS.file}</div><h3>Tiada hasil ditemui</h3><p>Cuba kata carian lain atau tukar filter status dan kategori.</p></div>`:"");
   bindDraftButtons($("libraryList"));
 }
@@ -2318,12 +2387,12 @@ function ideaField(label,value){
 }
 function ideaCard(idea){
   const url=safeIdeaUrl(idea.url);
-  const meta=[idea.tag,"Viral "+idea.viral,idea.sumber,formatIdeaDate(idea.tarikh)].filter(Boolean).join(" · ");
+  const meta=[idea.tag,idea.sumber,formatIdeaDate(idea.tarikh)].filter(Boolean);
   const sourceAction=url
     ? `<a class="idea-source-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Sumber</a>`
     : `<span class="idea-source-btn disabled" aria-disabled="true">Sumber</span>`;
   return `<details class="idea-card" data-idea-card="${esc(idea.id)}"${expandedIdeaIds.has(idea.id)?" open":""}>
-    <summary class="idea-card-summary"><span class="idea-title-wrap"><h3>${esc(idea.tajuk)}</h3><span class="idea-meta">${esc(meta)}</span></span>${ICONS.chevron}</summary>
+    <summary class="idea-card-summary"><span class="idea-title-wrap"><h3>${esc(idea.tajuk)}</h3><span class="idea-meta"><span class="pill idea-viral">Viral ${esc(idea.viral)}</span>${meta.map(item=>`<span class="pill">${esc(item)}</span>`).join("")}</span></span>${ICONS.chevron}</summary>
     <div class="idea-card-body">
     ${ideaField("Kenapa panas",idea.kenapa_panas)}
     ${ideaField("Kupasan ringkas",idea.kupasan_ringkas)}
@@ -2346,7 +2415,7 @@ function renderIdeas(){
   $("ideaCount").textContent=`${visible.length} idea`;
   list.innerHTML=visible.length
     ? visible.map(ideaCard).join("")
-    : `<div class="empty-state compact"><div class="empty-icon">${ICONS.idea}</div><h3>Belum ada idea ${selectedIdeaTag==="Semua"?"":`untuk ${esc(selectedIdeaTag)}`}</h3><p>Tekan Cari isu viral untuk tarik berita Malaysia terkini.</p></div>`;
+    : `<div class="empty-state compact"><div class="empty-icon">${ICONS.idea}</div><h3>Belum ada idea ${selectedIdeaTag==="Semua"?"":`untuk ${esc(selectedIdeaTag)}`}</h3><p>Tekan Cari isu viral untuk tarik berita Malaysia terkini.</p><button type="button" class="primary empty-action" data-idea-empty-discover>Cari isu viral</button></div>`;
   list.querySelectorAll("details.idea-card").forEach(card=>{
     card.addEventListener("toggle",()=>{
       if(card.open)expandedIdeaIds.add(card.dataset.ideaCard);
@@ -2953,6 +3022,30 @@ document.addEventListener("click",e=>{
 const editorProgressObserver=new MutationObserver(()=>setTimeout(updateEditorProgress,30));
 ["qualityPanel","sourceList","claimList","factCardResult"].forEach(id=>{const el=$(id);if(el)editorProgressObserver.observe(el,{childList:true,subtree:true,characterData:true});});
 setTimeout(updateEditorProgress,120);
+
+function updatePhase5Mirrors(){
+  const activeTag=document.querySelector(".idea-chip.active")?.textContent.trim();
+  if($("ideaTagMirror"))$("ideaTagMirror").textContent="Tag: "+(activeTag||"Semua");
+  if($("ideaCountMirror"))$("ideaCountMirror").textContent=$("ideaCount")?.textContent||"0 idea";
+  if($("settingsAiMirror"))$("settingsAiMirror").textContent=$("aiStatus")?.textContent||"Menyemak enjin";
+  if($("settingsWorkerMirror"))$("settingsWorkerMirror").textContent=$("workerHealthStatus")?.textContent||"Belum disemak";
+  if($("settingsDefaultMirror"))$("settingsDefaultMirror").textContent=[$("defaultCategory")?.value,$("defaultStyle")?.value,$("defaultPlatform")?.value,$("defaultLength")?.value].filter(Boolean).join(" · ")||"Memuatkan pilihan";
+  if($("dataDraftCount")){try{$("dataDraftCount").textContent=drafts.length+" draft disimpan dalam browser ini. Eksport sebelum tukar peranti atau kosongkan data browser.";}catch(e){}}
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-idea-empty-discover]")){$("ideaDiscoverBtn")?.click();return;}
+  if(e.target.closest("#clearLibraryFilters")){
+    $("searchDraft").value="";$("filterCategory").value="";$("filterStatus").value="";$("librarySort").value="updated-desc";
+    renderLibrary();showToast("Filter dikosongkan");return;
+  }
+  if(e.target.closest("#saveSettingsBtn2")){$("saveSettingsBtn")?.click();setTimeout(updatePhase5Mirrors,80);return;}
+  setTimeout(updatePhase5Mirrors,80);
+});
+["input","change"].forEach(eventName=>document.addEventListener(eventName,()=>setTimeout(updatePhase5Mirrors,50)));
+const phase5Observer=new MutationObserver(()=>setTimeout(updatePhase5Mirrors,40));
+["ideaCount","aiStatus","workerHealthStatus","libraryList"].forEach(id=>{const el=$(id);if(el)phase5Observer.observe(el,{childList:true,subtree:true,characterData:true});});
+if(window.matchMedia("(min-width: 1024px)").matches){const custom=document.querySelector(".idea-custom-panel");if(custom)custom.open=true;}
+setTimeout(updatePhase5Mirrors,160);
 initChoices(); bind(); newDraft({clearAutosave:false});
 const restoredAutosave=restoreAutosave();
 renderHome(); renderLibrary(); renderSettings(); renderAiUsage(); updateTabsFade();
