@@ -1098,10 +1098,10 @@ const CATEGORY_GROUPS = {
 };
 const CATEGORIES = Object.assign({}, ...Object.values(CATEGORY_GROUPS));
 const STYLES = {
-  "Santai":"Macam sembang dengan orang yang faham topik. Boleh guna tak, dah, dan macam, tetapi jangan paksa slang atau lawak",
-  "Tegas":"Pendirian jelas awal, ayat padat, bukti sokong dakwaan, bantahan dijawab tanpa menghina atau dakwaan melampau",
-  "Matang":"Editorial, tenang, ada nuansa. Bezakan yang diketahui, belum jelas, dan tafsiran, tetapi jangan kabur tanpa kesimpulan",
-  "Bercerita":"Mulakan dengan adegan atau perincian konkrit yang disokong fakta, dedahkan perlahan, jangan reka dialog, emosi, atau fikiran watak"
+  "Santai":"Macam sembang dengan orang yang faham topik. Boleh guna tak, dah, dan macam, tetapi jangan paksa slang atau lawak. Kata ganti diri boleh kau atau korang jika konsisten",
+  "Tegas":"Pendirian jelas awal, ayat padat, bukti sokong dakwaan, bantahan dijawab tanpa menghina atau dakwaan melampau. Kata ganti diri boleh kau jika konsisten",
+  "Matang":"Editorial, tenang, ada nuansa. Bezakan yang diketahui, belum jelas, dan tafsiran, tetapi jangan kabur tanpa kesimpulan. Kata ganti diri neutral kecuali profil gaya user tetapkan lain",
+  "Bercerita":"Mulakan dengan adegan atau perincian konkrit yang disokong fakta, dedahkan perlahan, jangan reka dialog, emosi, atau fikiran watak. Kata ganti diri neutral kecuali profil gaya user tetapkan lain"
 };
 const ANGLES = {
   "Fakta pelik":"Fakta pelik jadi pintu masuk, kemudian terangkan kenapa ia berlaku atau kenapa ia penting",
@@ -1114,14 +1114,14 @@ const ANGLES = {
   "Opinion":"Tesis jelas, bukti sokong, bantahan dijawab, opinion tidak disamar sebagai fakta"
 };
 const PLATFORM_RULES = {
-  "Threads":"Hook boleh berdiri sendiri sebagai post pertama. Setiap perenggan satu beat dan sasaran bawah 470 aksara. Jangan letak nombor post dalam artikel induk. Post terakhir mesti bagi payoff",
-  "Facebook":"Dua baris pertama mesti kuat. Konteks boleh bernafas sedikit, tetapi jangan jadi dinding teks. Soalan penutup hanya bila memang berbaloi dibincang",
-  "Kedua-dua":"Artikel induk selamat untuk Threads dari segi perenggan dan masih sedap dibaca sebagai satu post Facebook. Jangan hasilkan dua versi"
+  "Threads":"Baris pertama ialah tajuk-hook yang boleh berdiri sendiri. Setiap perenggan satu beat dan sasaran bawah 470 aksara. Jangan letak nombor post dalam artikel induk. Post terakhir mesti bagi payoff",
+  "Facebook":"Baris pertama ialah tajuk-hook dan perenggan kedua mesti kuat. Konteks boleh bernafas sedikit, tetapi jangan jadi dinding teks. Soalan penutup hanya bila memang berbaloi dibincang",
+  "Kedua-dua":"Baris pertama ialah tajuk-hook. Artikel induk selamat untuk Threads dari segi perenggan bawah 470 aksara dan masih sedap dibaca sebagai satu post Facebook. Jangan hasilkan dua versi"
 };
 const FORMAL_OPENERS = ["selain itu","tambahan pula","di samping itu","menariknya","yang lebih menarik","perlu ditekankan","sesungguhnya","hakikatnya","sudah tentu","sememangnya","namun begitu","namun","walau bagaimanapun","sebaliknya","begitu juga","dalam pada itu","oleh itu","justeru","dalam rumusan","rumuskan"];
 const FILLER_PHRASES = ["berfungsi dengan baik","struktur badan yang unik","kemampuan untuk beradaptasi","kemampuan beradaptasi","pelbagai jenis persekitaran","memainkan peranan yang penting","memainkan peranan yang besar","menjaga keseimbangan ekosistem","menjaga keseimbangan alam","hidup dan berfungsi","jawapannya terletak pada","contoh yang baik tentang bagaimana","komponen yang penting dalam ekosistem","perlu dipertimbangkan","dilakukan dengan betul","dilakukan dengan bijak","menjaga kesihatan","masalah kesihatan yang tidak perlu","keputusan yang lebih tepat","langkah-langkah yang sesuai","rutin harian yang sihat","kajian telah menunjukkan","tidak berdasarkan kepada bukti saintifik","memberi manfaat kepada kesihatan","membahayakan kesihatan"];
 const RISK_WORDS = ["menyelami","landskap","amat penting","kompleks","memperkukuh","menekankan","pelbagai aspek","memanfaatkan","merangkumi","inovatif","canggih","mengubah permainan","merevolusikan","lancar tanpa gangguan","mantap","menyeluruh","menerajui","menonjolkan","mempertingkat","belum pernah berlaku","sinergi","nilai tambah","bergerak ke hadapan"];
-const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","lingkungan","karena","memungkinkan","berbagai","penelitian","tubuh","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
+const BANNED = ["dalam era digital ini","dalam dunia hari ini","tidak dapat dinafikan","perlu diingat bahawa","penting untuk ambil perhatian bahawa","kesimpulannya","dalam kesimpulan","dengan demikian","menyimpulkan","secara keseluruhannya","membuka lembaran baharu","game changer","revolusi industri","karena","memungkinkan","berbagai","penelitian","dapat melakukan","luar biasa","menakjubkan","mengagumkan","telah mengejutkan kita","paling unik di dunia","mari kita selami","jom kita bongkar","pada terasnya","dalam ranah","apabila bercakap tentang","bukti kepada","di sinilah ia memainkan peranan","pada penghujung hari","tanpa melengahkan masa","bawa ke tahap seterusnya","buka potensi","rapatkan jurang","yang menariknya","apa yang lebih menarik","di sebalik semua ini"];
 const APP_VERSION = "1.0.36";
 const AI_ENDPOINT = "https://myartikel.mynjer.workers.dev"; // Developer: tukar kepada URL enjin AI selepas deploy. UI tidak paparkan alamat ini.
 const AI_ENDPOINT_PLACEHOLDER = "YOUR-WORKER";
@@ -1242,14 +1242,16 @@ function formatAiUsage(data={},actionLabel="Dijana"){
   const providerLabel=data.providerLabel||PROVIDERS[data.provider]?.label||(data.provider==="workers-ai"?"Cloudflare Workers AI":"AI");
   const model=String(data.model||"").trim();
   const head=[actionLabel+" oleh "+providerLabel,model].filter(Boolean).join(" · ");
+  const editorWarning=String(data.editorWarning||"").trim();
+  const warningNote=editorWarning?" Amaran: "+editorWarning:"";
   if(total>0){
     const detail=[];
     if(input>0)detail.push("input "+formatTokenCount(input));
     if(output>0)detail.push("output "+formatTokenCount(output));
     if(calls>1)detail.push(calls+" call AI");
-    return head+" · "+formatTokenCount(total)+" token digunakan"+(detail.length?" ("+detail.join(" · ")+")":"")+".";
+    return head+" · "+formatTokenCount(total)+" token digunakan"+(detail.length?" ("+detail.join(" · ")+")":"")+"."+warningNote;
   }
-  return head+" · provider tidak pulangkan kiraan token.";
+  return head+" · provider tidak pulangkan kiraan token."+warningNote;
 }
 function renderAiUsage(){
   const el=$("aiUsageMeta");
@@ -1283,15 +1285,16 @@ async function checkWorkerHealth(){
     const res=await fetch(AI_ENDPOINT.replace(/\/$/,"")+"/health",{headers,cache:"no-store"});
     const data=await res.json().catch(()=>({}));
     if(!res.ok||!data.ok)throw new Error(data.error||("Worker jawab HTTP "+res.status));
-    const workerVersion=String(data.version||"lama");
-    const versionNote=workerVersion===APP_VERSION?"versi sepadan":"Worker belum update";
+    const workerVersion=data.version?String(data.version):"";
+    const versionNote=workerVersion?(workerVersion===APP_VERSION?"versi sepadan":"Worker belum update"):"versi Worker disembunyikan sehingga kod akses sah";
+    const workerNote=workerVersion?"Worker v"+workerVersion+" · "+versionNote:versionNote;
     const accessNote=data.accessProtected?(data.authorized?"kod akses diterima":"kod akses belum sah"):"APP_ACCESS_TOKEN belum ditetapkan";
     const configuredProviders=Array.isArray(data.serverProviders)?data.serverProviders:[];
     const configured=configuredProviders.map(provider=>data.providerLabels?.[provider]||PROVIDERS[provider]?.label||provider);
     const selection=currentAiSelection();
     const selectedNote=selection.mode==="server"?(data.authorized?(configuredProviders.includes(selection.provider)?PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih dan secret ada":PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih tetapi secret "+PROVIDERS[selection.provider].secretName+" belum dikesan"):PROVIDERS[selection.provider].label+" · "+selection.model+" dipilih"):"AI asal dipilih";
     const serverNote=data.authorized?(configured.length?"API Cloudflare: "+configured.join(", "):"API Cloudflare: belum ada provider secret"):"API Cloudflare disembunyikan sehingga kod akses sah";
-    status.textContent="Frontend v"+APP_VERSION+" · Worker v"+workerVersion+" · "+versionNote+" · "+accessNote+" · "+selectedNote+" · "+serverNote+".";
+    status.textContent="Frontend v"+APP_VERSION+" · "+workerNote+" · "+accessNote+" · "+selectedNote+" · "+serverNote+".";
   }catch(error){
     status.textContent="Frontend v"+APP_VERSION+" · Worker AI tidak dapat disemak: "+(error.message||"ralat rangkaian");
   }finally{
@@ -1314,12 +1317,7 @@ function normalizeProviderModel(provider,model){
     openai:["openai","chatgpt","default","auto"]
   };
   if(!value||genericModels[cleanProvider].includes(value.toLowerCase()))return PROVIDERS[cleanProvider].model;
-  const legacyModels={
-    gemini:{"gemini-2.5-flash":"gemini-3.8-flash","gemini-2.5-pro":"gemini-3.8-flash","gemini-2.5-flash-lite":"gemini-3.5-flash-lite","gemini-3.5-flash":"gemini-3.6-flash","gemini-3.7-flash":"gemini-3.8-flash"},
-    deepseek:{"deepseek-v4-flash":"deepseek-flash","deepseek-chat":"deepseek-flash","deepseek-reasoner":"deepseek-v4-pro"}
-  };
-  const legacyModel=legacyModels[cleanProvider]?.[value.toLowerCase()];
-  if(legacyModel)return legacyModel;
+  // Model khusus yang dipilih user tidak ditukar secara senyap kepada model lain.
   if(cleanProvider==="gemini"&&/^\d/.test(value))return "gemini-"+value;
   return value;
 }
@@ -2052,6 +2050,7 @@ PERATURAN KETAT:
 - Kekalkan skop masa, tempat, dan syarat. Jangan jadikan dakwaan terhad sebagai dakwaan umum.
 - Jika teks kata sesuatu belum disahkan, masih disiasat, bercanggah, atau belum ada keputusan, letak dalam belum_jelas.
 - Jika maklumat penting tidak dijelaskan oleh teks, boleh nyatakan jurang itu dalam belum_jelas dengan ayat seperti Teks tidak nyatakan tarikh kuat kuasa. Jangan reka jawapannya.
+- Bahasa Melayu Malaysia natural. Pilih kata yang natural untuk Malaysia. Tubuh dan lingkungan bukan salah secara mutlak; guna badan atau persekitaran hanya bila lebih natural dalam ayat berkenaan.
 - Return JSON sahaja. Jangan tulis markdown, code fence, intro, nota, atau penjelasan di luar JSON.
 
 MAKSUD KUMPULAN:
@@ -2147,10 +2146,10 @@ function quality(){
   const lower=text.toLowerCase();
   const words=text?text.split(/\s+/).length:0;
   const lines=text.split(/\n/).map(p=>p.trim()).filter(Boolean);
-  const hasTitle=lines.length>1&&lines[0].length<=90&&!/[.!?]$/.test(lines[0]);
+  const hasTitle=lines.length>1&&lines[0].length<=180;
   const bodyText=hasTitle?lines.slice(1).join("\n"):text;
   const paras=bodyText.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
-  const longParas=paras.filter(p=>p.length>460).length;
+  const longParas=paras.filter(p=>p.length>=470).length;
   const sentences=(text.match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim()).filter(Boolean);
   const sentenceLengths=sentences.map(s=>s.split(/\s+/).filter(Boolean).length);
   const longSentences=sentenceLengths.filter(len=>len>34).length;
@@ -2203,7 +2202,7 @@ function quality(){
     factCardOk,
     need===0,
     conflict===0,
-    hook>=35&&hook<=260,
+    hook>=35&&hook<=180,
     longParas===0,
     longSentences<=2,
     found.length===0,
@@ -2236,7 +2235,7 @@ function renderOutput(){
   const visualSuggestion=groupVisualMap[categoryGroup]||"Foto editorial yang jelas, relevan, dan tidak mengelirukan.";
   const visualPrompt=`Editorial photo about ${topic}, Malaysian context, natural light, clean composition, space for headline text, no watermark.`;
   $("tab-visual").innerHTML=`<div class="item visual-card"><h3>Cadangan gambar</h3><p>${visualSuggestion}</p></div><div class="item visual-card"><h3>Teks overlay</h3><p>${esc(topic)}</p>${copyButton('data-copy-topic="1"')}</div><div class="item visual-card"><h3>Prompt gambar</h3><p>${esc(visualPrompt)}</p>${copyButton('data-copy-visual="1"')}</div>`;
-  const qualityChecks=[q.sourceOk,q.factCardOk,q.need===0,q.conflict===0,q.hook>=35&&q.hook<=260,q.longParas===0,q.longSentences<=2,q.found.length===0,q.markers===0,q.similarTriples<=1&&q.shortChains<=1,q.formalOpeners.length<=2,q.listOfThree<=2,!q.paraUniform,q.punctuationIssues===0,q.riskFound.length<=3,q.fillerTotal<3,q.repeatedPhrases.length===0,q.formatIssues===0];
+  const qualityChecks=[q.sourceOk,q.factCardOk,q.need===0,q.conflict===0,q.hook>=35&&q.hook<=180,q.longParas===0,q.longSentences<=2,q.found.length===0,q.markers===0,q.similarTriples<=1&&q.shortChains<=1,q.formalOpeners.length<=2,q.listOfThree<=2,!q.paraUniform,q.punctuationIssues===0,q.riskFound.length<=3,q.fillerTotal<3,q.repeatedPhrases.length===0,q.formatIssues===0];
   const issueCount=qualityChecks.filter(ok=>!ok).length;
   const qualitySummary=!text?"Tambah artikel untuk mula semakan.":issueCount?`${issueCount} perkara perlu disemak sebelum post.`:"Semua semakan utama lulus.";
   const qualityPanel=$("qualityPanel");
@@ -2246,7 +2245,7 @@ function renderOutput(){
     ${checkRow("Kad Fakta",q.factTotal?(q.factStale?"Teks sumber berubah, semak semula":q.factSelected+" item dipilih"):"Belum dibuat, pilihan",q.factCardOk)}
     ${checkRow("Dakwaan perlu semak",q.need+" dakwaan",q.need===0)}
     ${checkRow("Dakwaan bercanggah",q.conflict+" dakwaan",q.conflict===0)}
-    ${checkRow("Hook pembuka",q.hook+" aksara",q.hook>=35&&q.hook<=260)}
+    ${checkRow("Tajuk-hook pembuka",q.hook+" aksara",q.hook>=35&&q.hook<=180)}
     ${checkRow("Perenggan terlalu panjang",q.longParas+" perenggan",q.longParas===0)}
     ${checkRow("Ayat terlalu panjang",q.longSentences+" ayat",q.longSentences<=2)}
     ${checkRow("Frasa klise",q.found.length?q.found.join(", "):"Tiada",q.found.length===0)}
@@ -2294,14 +2293,80 @@ function bumpLearning(){
 }
 function buildPrompt(task){
   const d=collectDraft();
-  const categoryRules=CATEGORIES[d.category];
-  const styleRules=STYLES[d.style];
+  const categoryRules=CATEGORIES[d.category]||"Semak fakta utama, mekanisme, skop, pihak terlibat, dan had dakwaan mengikut topik";
+  const styleRules=STYLES[d.style]||"Bahasa Melayu Malaysia natural dan jelas";
   const angleRules=ANGLES[d.angle]||"Ikut angle yang dipilih dan jangan lari ke angle lain";
   const platformRules=PLATFORM_RULES[d.platform]||PLATFORM_RULES["Kedua-dua"];
-  const base=`Topik: ${d.topic}\nKategori: ${d.category}\nChecklist kategori: ${categoryRules}\nTag: ${d.tags}\nAngle: ${d.angle} (${angleRules})\nGaya: ${d.style} (${styleRules})\nPlatform: ${d.platform} (${platformRules})\nPanjang: ${d.length}\nHook: ${d.hook}\nAudiens: ${d.audience}\nNota user:\n${d.notes}\n\nSumber manual:\n${d.sources.map((s,i)=>`${i+1}. ${s.title} ${s.url}\n${s.note}`).join("\n")||"Tiada sumber diberi."}\n\nDakwaan utama:\n${d.claims.map(c=>`- [${c.status}] ${c.text}`).join("\n")||"Tiada."}\n\nKad Fakta dipilih:\n${factCardPromptText(d.factCard)}\n\nPeraturan Kad Fakta:\n- Item yang tidak dipilih tidak diberi dan tidak boleh digunakan.\n- Fakta dilaporkan boleh digunakan dengan skop asal. Dakwaan pihak mesti kekal sebagai dakwaan dan disebut pihak yang mendakwa.\n- Nama, tarikh, masa, angka, harga, dan peratus mesti disalin tepat. Perkara belum jelas mesti kekal belum jelas.\n- Jangan tambah sebab, motif, kesan, kronologi, atau latar belakang yang tiada dalam Kad Fakta, nota, sumber, atau dakwaan user.\n\nProfil gaya user:\n${settings.styleProfile||"Tiada."}\nFrasa perlu elak:\n${settings.avoidPhrases||"Tiada."}`;
-  if(task==="factcheck")return `Audit fakta draft ini. Keluarkan dakwaan, status Disokong, Perlu semak, Bercanggah, atau Opinion, dan sebab. Semak mekanisme utama, kelas haiwan, anatomi, angka, tarikh, harga, spesifikasi, petikan, superlatif, ayat sebab-akibat, anekdot, dan detail spesifik yang mungkin direka. Nyatakan bukti atau sumber apa yang diperlukan untuk dakwaan lemah. Tandakan juga ayat berulang dan perkataan bunyi Indonesia. Jangan reka sumber baharu dan jangan tulis semula artikel. Audit juga sama ada draft ikut Kad Fakta dipilih: dakwaan pihak tidak boleh jadi fakta, angka dan tarikh mesti tepat, perkara belum jelas tidak boleh ditulis sebagai pasti, dan fakta luar Kad Fakta mesti ditanda.\n\n${base}\n\nDraft:\n${d.article}`;
-  if(task==="polish")return `Cantikkan gaya draft ini ikut gaya ${d.style}, angle ${d.angle}, dan platform ${d.platform}. Kekalkan nama, nombor, tarikh, pendirian, dan fakta yang betul. Jika fakta asas jelas salah atau mekanisme utama tertinggal, betulkan. Jangan tambah anekdot, masa, tempat, atau detail spesifik baharu. Tukar bahasa kepada Bahasa Melayu Malaysia. Buang ayat berulang, filler, superlative kosong, frasa klise, pembuka formal berulang, dan kata besar yang tidak tambah maksud. Pecahkan corak tiga item yang dibuat sebab default. Elak tiga ayat sama panjang dan rantaian ayat pendek terputus-putus. Sambungkan idea berkait dengan sebab, lawan, syarat, atau penjelasan. Struktur perenggan jangan seragam. Buang em dash, markdown, bold rawak, emoji bullet, pembuka Thread, dan longgokan hashtag. Ikut Kad Fakta dipilih: jangan tukar dakwaan pihak jadi fakta, jangan ubah nama, tarikh, atau angka, dan jangan jadikan perkara belum jelas sebagai pasti. Return artikel sahaja.\n\n${base}\n\nDraft:\n${d.article}`;
+  const outputMode=["Sedia post","Dah post"].includes(d.status)?"sedia-post":"draft";
+  const outputModeLabel=outputMode==="sedia-post"?"Sedia post":"Draft";
+  const base=`Topik: ${d.topic}\nKategori: ${d.category}\nChecklist kategori: ${categoryRules}\nTag: ${d.tags}\nAngle: ${d.angle} (${angleRules})\nGaya: ${d.style} (${styleRules})\nPlatform: ${d.platform} (${platformRules})\nPanjang: ${d.length}\nStatus: ${d.status}\nMod output: ${outputModeLabel}\nHook: ${d.hook}\nAudiens: ${d.audience}\nNota user:\n${d.notes}\n\nSumber manual:\n${d.sources.map((s,i)=>`${i+1}. ${s.title} ${s.url}\n${s.note}`).join("\n")||"Tiada sumber diberi."}\n\nDakwaan utama:\n${d.claims.map(c=>`- [${c.status}] ${c.text}`).join("\n")||"Tiada."}\n\nKad Fakta dipilih:\n${factCardPromptText(d.factCard)}\n\nPeraturan Kad Fakta:\n- Item yang tidak dipilih tidak diberi dan tidak boleh digunakan.\n- Fakta dilaporkan boleh digunakan dengan skop asal. Dakwaan pihak mesti kekal sebagai dakwaan dan disebut pihak yang mendakwa.\n- Nama, tarikh, masa, angka, harga, dan peratus mesti disalin tepat. Perkara belum jelas mesti kekal belum jelas.\n- Jangan tambah sebab, motif, kesan, kronologi, atau latar belakang yang tiada dalam Kad Fakta, nota, sumber, atau dakwaan user.\n\nProfil gaya user:\n${settings.styleProfile||"Tiada."}\nFrasa perlu elak:\n${settings.avoidPhrases||"Tiada."}`;
+  const claimModeRules=outputMode==="sedia-post"
+    ? `- Mod sedia post: jangan guna [PERLU SEMAK]. Dakwaan Perlu semak atau Bercanggah mesti dibuang atau dilembutkan dengan jujur sampai setakat bukti yang ada.`
+    : `- Mod draft: dakwaan Perlu semak yang penting boleh ditandakan [PERLU SEMAK] jika tidak dapat disokong atau dilembutkan dengan selamat. Jangan jadikan dakwaan itu fakta.`;
+  if(task==="factcheck")return `Audit fakta draft ini. Jangan tulis semula artikel dan jangan reka sumber baharu.
+
+FORMAT OUTPUT TEPAT:
+RINGKASAN RISIKO
+- Risiko keseluruhan: Rendah, Sederhana, atau Tinggi, dengan sebab ringkas.
+- Perkara paling bahaya: dakwaan atau ayat yang paling perlu dibetulkan dahulu.
+
+DAKWAAN
+1. Dakwaan: petik atau rumuskan dakwaan dengan tepat.
+   Status: Disokong, Perlu semak, Bercanggah, atau Opinion.
+   Sebab: terangkan sokongan, jurang bukti, atau percanggahan.
+   Bukti diperlukan: nyatakan bukti atau sumber spesifik yang perlu dicari. Tulis Tiada jika dakwaan sudah disokong.
+
+KEUTAMAAN BETULKAN
+1. Tindakan paling penting dahulu.
+
+PERATURAN AUDIT:
+- Semak mekanisme utama, kelas dan anatomi jika relevan, angka, tarikh, harga, spesifikasi, petikan, superlatif, ayat sebab-akibat, anekdot, dan detail spesifik yang mungkin direka.
+- Guna checklist kategori dalam data sebagai semakan khusus. Checklist tidak mengatasi fakta dan tidak semua point wajib disebut jika tidak relevan.
+- Audit sama ada draft ikut Kad Fakta dipilih: dakwaan pihak tidak boleh jadi fakta, angka dan tarikh mesti tepat, perkara belum jelas tidak boleh ditulis sebagai pasti, dan fakta luar Kad Fakta mesti ditanda.
+- Tandakan ayat berulang dan pilihan kata yang tidak natural untuk Malaysia. Tubuh dan lingkungan bukan salah secara mutlak; tanda hanya bila badan atau persekitaran lebih natural dalam ayat berkenaan.
+- Bezakan fakta, tafsiran, dan opinion. Superlatif dan ayat sebab-akibat mesti ada skop serta sokongan.
+
+${base}
+
+Draft:
+${d.article}`;
+  if(task==="polish")return `Cantikkan gaya draft ini ikut gaya ${d.style}, angle ${d.angle}, dan platform ${d.platform}. Return artikel sahaja, tanpa nota proses.
+
+HIERARKI:
+1. Fakta dan ketepatan.
+2. Angle dan tajuk-hook.
+3. Rentak Bahasa Melayu Malaysia natural.
+4. Sasaran panjang.
+Profil gaya user ialah pilihan gaya, bukan lesen untuk tambah fakta.
+
+PERATURAN:
+- Baris pertama mesti satu tajuk-hook spesifik dan konkrit, sasaran 35 hingga 180 aksara. Perenggan kedua bagi konteks atau jawapan awal dan jangan ulang tajuk-hook dengan perkataan lain.
+- Kekalkan nama, nombor, tarikh, pendirian, dan fakta yang betul. Jangan tambah anekdot, masa, tempat, dialog, emosi, atau detail spesifik baharu.
+- Jika fakta asas jelas salah, betulkan hanya bila pembetulan disokong nota, sumber, Kad Fakta, atau mekanisme umum yang stabil. Jika tidak, buang atau lembutkan dakwaan itu.
+${claimModeRules}
+- Bercanggah jangan pilih satu pihak senyap-senyap. Nyatakan percanggahan atau buang dakwaan itu. Opinion mesti jelas sebagai opinion.
+- Ikut Kad Fakta dipilih: jangan tukar dakwaan pihak jadi fakta, jangan ubah nama, tarikh, atau angka, dan jangan jadikan perkara belum jelas sebagai pasti.
+- Guna checklist kategori dalam data sebagai semakan khusus, tetapi jangan paksa semua point masuk jika tidak relevan.
+- Bahasa Melayu Malaysia natural. Pilih kata yang natural untuk Malaysia: sebab, membolehkan, pelbagai, dan kajian biasanya lebih tepat daripada kerana, memungkinkan, berbagai, dan penelitian. Tubuh dan lingkungan bukan salah secara mutlak; guna badan atau persekitaran hanya bila lebih natural.
+- Kata ganti diri mesti konsisten ikut gaya dan profil gaya user. Jangan campur kau, anda, saya, dan aku tanpa sebab.
+- Perenggan biasanya 1 hingga 3 ayat dan sasaran bawah 470 aksara. Struktur perenggan jangan seragam.
+- Buang ayat berulang, filler, superlatif kosong, frasa klise, pembuka formal berulang, dan kata besar yang tidak tambah maksud.
+- Pecahkan corak tiga item yang dibuat sebab default. Elak tiga ayat sama panjang dan rantaian ayat pendek terputus-putus. Sambungkan idea berkait dengan sebab, lawan, syarat, atau penjelasan bila hubungan itu wujud.
+- Buang em dash, markdown, bold rawak, emoji bullet, pembuka Thread, dan longgokan hashtag.
+- Penutup mesti spesifik. Jangan tutup dengan moral umum, ringkasan kosong, atau CTA paksa.
+
+${base}
+
+Draft:
+${d.article}`;
   return `Tulis artikel induk Bahasa Melayu Malaysia untuk ${d.platform}. Return artikel sahaja, tanpa nota proses.
+
+HIERARKI:
+1. Fakta dan ketepatan.
+2. Angle dan tajuk-hook.
+3. Rentak Bahasa Melayu Malaysia natural.
+4. Sasaran panjang.
+Jika peraturan bercanggah, ikut susunan ini. Profil gaya user ialah pilihan gaya, bukan lesen untuk tambah fakta.
 
 SEBELUM TULIS, SEMAK DALAM KEPALA:
 - Apa jawapan terus kepada soalan topik?
@@ -2314,61 +2379,54 @@ SASARAN PANJANG:
 - Pendek: 180 hingga 280 patah perkataan.
 - Sederhana: 380 hingga 560 patah perkataan.
 - Panjang: 650 hingga 900 patah perkataan.
-Ikut pilihan Panjang dalam data di bawah. Jangan berhenti awal jika sasaran belum cukup.
+Ikut pilihan Panjang dalam data sebagai sasaran, bukan kuota wajib. Jika nota, sumber, dan Kad Fakta tidak cukup untuk capai sasaran tanpa filler atau fakta baharu, pendekkan artikel.
 
 STRUKTUR:
-1. Baris pertama mesti tajuk spesifik dan jujur. Jangan mula dengan definisi kamus seperti X adalah atau X merupakan. Elak tajuk umum seperti Kisah Mengagumkan atau Rahsia Luar Biasa.
-2. Hook 1 hingga 2 ayat yang konkrit. Hook mesti dibayar oleh isi.
-3. Jawapan awal dalam perenggan pertama atau kedua. Jangan pusing keliling soalan.
-4. Isi utama ikut keperluan topik. Jangan paksa tiga point atau tiga item. Setiap perenggan mesti tambah fakta, mekanisme, contoh, bantahan, kesan, atau nuansa baharu.
-5. Penutup pendek yang bagi makna baharu. Jangan ulang ayat pembuka dengan perkataan lain.
+1. Baris pertama mesti satu tajuk-hook spesifik, konkrit, dan jujur, sasaran 35 hingga 180 aksara. Jangan mula dengan definisi kamus seperti X adalah atau X merupakan. Elak tajuk umum seperti Kisah Mengagumkan atau Rahsia Luar Biasa.
+2. Perenggan kedua bagi konteks atau jawapan awal. Jangan ulang tajuk-hook dengan perkataan lain dan jangan pusing keliling soalan.
+3. Isi utama ikut keperluan topik. Jangan paksa tiga point atau tiga item. Setiap perenggan mesti tambah fakta, mekanisme, contoh, bantahan, kesan, atau nuansa baharu.
+4. Penutup pendek yang bagi makna baharu. Jangan ulang ayat pembuka dengan perkataan lain.
 
 FAKTA DAN MEKANISME:
-- Nota, sumber, dan dakwaan user ialah keutamaan. Jangan lawan fakta yang user bagi tanpa sebab.
-- Jika tiada sumber, pengetahuan umum yang stabil dibenarkan untuk mekanisme asas.
+- Nota, sumber, dakwaan user, dan Kad Fakta dipilih ialah sempadan fakta utama. Jangan lawan fakta yang user bagi tanpa sebab.
+- Jika tiada sumber, pengetahuan umum yang stabil dibenarkan untuk mekanisme asas. Jangan guna pengetahuan umum untuk dakwaan semasa, angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber.
 - Terangkan mekanisme utama dahulu. Jangan ganti mekanisme utama dengan ciri umum yang tidak jawab soalan.
-- Untuk haiwan, kenal pasti organ atau struktur badan utama yang buat fungsi itu berlaku. Contohnya buaya berenang terutamanya dengan hayunan ekor berotot dari sisi ke sisi. Kaki berselaput hanya bantu kawal arah, brek, dan bergerak di air cetek atau darat.
-- Semak kelas haiwan dan anatomi asas. Jangan pinjam organ haiwan lain. Buaya ialah reptilia semiakuatik, bukan haiwan laut, dan buaya tiada sirip.
-- Buaya bernafas mengambil oksigen dari udara ketika di darat dan ketika hidungnya di permukaan air. Jangan kata buaya masuk air untuk mengambil oksigen. Buaya kembali ke air untuk menyejukkan badan, kekal lembap, memburu, berlindung, dan bergerak.
-- Buaya bertelur dalam sarang di darat berhampiran air, bukan di dalam air. Anak yang baru menetas dibawa atau dipimpin ke air bergantung pada spesies.
-- Kaki buaya berada lebih bawah badan dan boleh mengangkat badan ketika berjalan. Selaput terutama pada kaki belakang membantu berenang, manakala kuku membantu cengkaman dan menggali.
-- Untuk kesihatan, nyatakan sakit, gejala, atau risiko spesifik. Bezakan jangkitan, gejala, rasa tidak selesa, dan risiko individu. Air sejuk atau rambut basah tidak mencipta virus.
-- Bezakan suhu air, cara mandi, tempoh, dan masa sebelum tidur. Mandi air suam boleh membantu sesetengah orang rasa mengantuk kerana salur darah dekat kulit mengembang dan badan melepaskan haba selepas mandi, lalu suhu teras menurun. Mandi air sejuk boleh buat sesetengah orang rasa lebih segar.
-- Jangan tulis kajian menunjukkan jika tiada sumber atau butiran kajian. Risiko tekanan darah mesti ada arah dan mekanisme, bukan sekadar meningkat atau menurun.
-- Nasihat kesihatan mesti konkrit dan setimpal. Jangan diagnosis, cadang rawatan, atau bagi amaran umum tanpa tindakan yang jelas.
-- Jangan reka angka, tarikh, harga, spesifikasi, nama saintifik, habitat spesifik, rekod, petikan, atau sumber.
-- Elak superlative tanpa sokongan seperti paling unik, paling menakutkan, atau paling hebat.
-- Dakwaan spesifik yang berisiko mesti ditandakan [PERLU SEMAK].
+- Guna checklist kategori dalam data sebagai semakan khusus. Checklist tidak mengatasi fakta dan tidak semua point wajib disebut jika tidak relevan.
+- Semak kelas, struktur, organ, proses, dan had dakwaan mengikut kategori. Jangan pinjam ciri, organ, atau mekanisme daripada subjek lain.
+- Jangan tulis kajian menunjukkan jika tiada sumber atau butiran kajian.
+- Elak superlatif tanpa sokongan seperti paling unik, paling menakutkan, atau paling hebat.
 - Bezakan fakta, tafsiran, dan opinion.
-- Jika Kad Fakta dipilih ada, itu sempadan fakta utama untuk isu semasa. Jangan guna item yang tidak dipilih dan jangan tambah fakta semasa luar Kad Fakta, nota, sumber, atau dakwaan user.
+- Jika Kad Fakta dipilih ada, jangan guna item yang tidak dipilih dan jangan tambah fakta semasa luar Kad Fakta, nota, sumber, atau dakwaan user.
 - Dakwaan pihak dalam Kad Fakta mesti ditulis sebagai dakwaan pihak itu, bukan fakta. Perkara belum jelas mesti kekal belum jelas atau ditinggalkan.
 
 STATUS DAKWAAN:
 - Disokong boleh ditulis tegas.
-- Perlu semak jangan jadikan fakta. Buang, lembutkan dengan jujur, atau tandakan [PERLU SEMAK].
+${claimModeRules}
 - Bercanggah jangan pilih satu pihak senyap-senyap. Nyatakan percanggahan atau buang dakwaan itu.
 - Opinion mesti jelas sebagai opinion.
 - Superlatif dan ayat sebab-akibat mesti ada skop serta sokongan.
 
 BAHASA DAN ANTI AI SLOP:
 - Bahasa Melayu Malaysia natural, sesuai baca atas phone. Perenggan biasanya 1 hingga 3 ayat dan sasaran bawah 470 aksara.
-- Elak perkataan dan bunyi Indonesia: lingkungan, karena, memungkinkan, berbagai, penelitian, tubuh, dengan demikian, menyimpulkan, dapat melakukan ini.
-- Guna persekitaran, sebab, membolehkan, pelbagai, kajian, badan, jadi, rumuskan, boleh buat begini.
+- Pilih kata yang natural untuk Malaysia: sebab, membolehkan, pelbagai, dan kajian biasanya lebih tepat daripada kerana, memungkinkan, berbagai, dan penelitian.
+- Tubuh dan lingkungan bukan salah secara mutlak. Guna badan atau persekitaran hanya bila lebih natural dalam ayat berkenaan.
+- Kata ganti diri mesti konsisten ikut gaya dan profil gaya user. Jangan campur kau, anda, saya, dan aku tanpa sebab.
 - Elak frasa generik dan klise: luar biasa, menakjubkan, mengagumkan, dalam era digital ini, tidak dapat dinafikan, perlu diingat bahawa, mari kita selami, pada terasnya, yang menariknya, telah mengejutkan kita, berfungsi dengan baik, struktur badan yang unik, kemampuan untuk beradaptasi, pelbagai jenis persekitaran, memainkan peranan yang penting, menjaga keseimbangan ekosistem, hidup dan berfungsi dengan baik, perlu dipertimbangkan, dilakukan dengan betul, dilakukan dengan bijak, menjaga kesihatan, masalah kesihatan yang tidak perlu, keputusan yang lebih tepat.
 - Jangan jadikan tiga item sebagai default. Senarai ikut isi sebenar.
 - Jangan tulis tiga ayat berturut-turut dengan panjang yang hampir sama.
 - Ayat pendek boleh guna untuk penekanan, tetapi jangan rangkai ayat pendek terputus-putus. Sambungkan idea dengan sebab, lawan, syarat, atau penjelasan bila hubungan itu wujud.
 - Struktur perenggan jangan seragam. Ada perenggan boleh satu ayat dan berhenti tanpa ayat peralihan.
 - Elak pembuka formal berulang seperti Selain itu, Tambahan pula, Menariknya, Hakikatnya, Sudah tentu, dan Walau bagaimanapun.
-- Guna angka, nama, masa, tempat, anekdot, dan detail spesifik hanya bila disokong nota, sumber, atau pengetahuan umum yang stabil.
+- Guna angka, nama, masa, tempat, anekdot, dan detail spesifik hanya bila disokong nota, sumber, Kad Fakta, atau pengetahuan umum yang stabil.
 - Kalau bukti kuat, ambil pendirian yang jelas. Kalau fakta belum pasti, kekalkan ketidakpastian itu.
 - Elak em dash, tanda seru berlebihan, elipsis sebagai peralihan, markdown, bold rawak, emoji bullet, pembuka Thread, dan longgokan hashtag.
 - Jangan ulang idea sama. Jika ayat baharu tidak tambah maklumat, buang ayat itu.
 - Guna ayat aktif bila pelaku jelas dan kata kerja konkrit. Ayat pasif okay bila fokus pada benda atau proses.
 - Penutup mesti spesifik. Jangan tutup dengan moral umum, ringkasan kosong, atau CTA paksa.
 
-\n\n${base}`;
+${base}`;
 }
+
 async function callAI(task){
   const endpoint=AI_ENDPOINT;
   if(isAiEndpointPlaceholder())throw new Error("Enjin AI belum aktif buat masa ni. Kau masih boleh guna contoh, sunting draft, dan panel kualiti.");
@@ -2378,7 +2436,7 @@ async function callAI(task){
   const draftContext=collectDraft();
   const context=task==="factcard"
     ? {category:selectedCategory,length:$("length").value}
-    : {...draftContext,sourceDraft:{...draftContext.sourceDraft,text:""},factCard:draftContext.factCard?{...draftContext.factCard,sourceText:"",extractedSourceText:""}:null};
+    : {...draftContext,outputMode:["Sedia post","Dah post"].includes(draftContext.status)?"sedia-post":"draft",sourceDraft:{...draftContext.sourceDraft,text:""},factCard:draftContext.factCard?{...draftContext.factCard,sourceText:"",extractedSourceText:""}:null};
   const res=await fetch(endpoint.replace(/\/$/,"")+"/ai",{method:"POST",headers:aiHeaders(),body:JSON.stringify({mode,provider,model,defaultProfile:selection.defaultProfile,task,message,context,history:[]})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.ok)throw new Error(friendlyAiErrorMessage(data.error));
@@ -2723,15 +2781,10 @@ function localGenerate(){
   const factCardClean=normalizeFactCard(d.factCard);
   const factItems=factCardClean?FACT_CARD_GROUPS.flatMap(group=>factCardClean.groups[group.key].filter(item=>item.selected).map(item=>item.text)):[];
   const body=[...points,...factItems,...sourceNotes];
-  const intros={
-    "Santai":`Kita selalu dengar pasal ${d.topic||"topik ini"}, tapi bahagian menarik dia selalunya orang terlepas pandang.`,
-    "Tegas":`${d.topic||"Topik ini"} bukan isu kecil. Kalau tengok fakta dia, gambarannya jelas.`,
-    "Matang":`${d.topic||"Topik ini"} nampak biasa pada permukaan, tetapi konteks di belakangnya lebih penting.`,
-    "Bercerita":`Bayangkan masa ${d.topic||"perkara ini"} mula jadi perhatian orang. Dari situ, ceritanya mula berubah.`
-  };
-  const middle=body.length?body.map(p=>p.endsWith(".")||p.endsWith("?")||p.endsWith("!")?p:p+"."):[`[Isi fakta utama tentang ${d.topic||"topik ini"} di sini.]`,`[Tambah contoh, angka, tarikh, atau sumber yang sokong point ini.]`];
-  const outro=d.platform==="Facebook"?"Pada kau, bahagian mana paling menarik?":"Sebab itu topik ini masih relevan untuk dibincangkan.";
-  return [intros[d.style]||intros["Santai"],...middle,outro].join("\n\n");
+  const topic=(d.topic||"topik ini").trim();
+  const titleHook=topic.length>=35&&topic.length<=180?topic:`[Tajuk-hook spesifik tentang ${topic}]`;
+  const middle=body.length?body.map(p=>p.endsWith(".")||p.endsWith("?")||p.endsWith("!")?p:p+"."):[`[Jawapan awal tentang ${topic} di sini.]`,`[Isi fakta utama tentang ${topic} di sini.]`,`[Tambah contoh, angka, tarikh, atau sumber yang sokong point ini.]`];
+  return [titleHook,...middle].join("\n\n");
 }
 function localPolish(text){
   let out=(text||"")
